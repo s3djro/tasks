@@ -47,8 +47,8 @@ input:checked+div{opacity:.5}
 input:checked+div b{text-decoration:line-through}
 label.pz{opacity:.45}
 a.lk{display:inline-block;margin-top:3px;font-size:.82rem;color:var(--ac);text-decoration:none}
-.k-thm{--kc:var(--c-thm)}.k-mach{--kc:var(--c-mach)}.k-code{--kc:var(--c-code)}.k-pi{--kc:var(--c-pi)}.k-maths{--kc:var(--c-maths)}
-.k-misc{--kc:var(--c-misc)}.k-oscp{--kc:var(--c-oscp)}.k-asm{--kc:var(--c-asm)}.k-qcm{--kc:var(--c-code)}.k-j{--kc:var(--c-j)}
+.k-thm{--kc:var(--c-thm)}.k-mach{--kc:var(--c-mach)}.k-code{--kc:var(--c-code)}.k-pi{--kc:var(--c-pi)}
+.k-misc{--kc:var(--c-misc)}.k-oscp{--kc:var(--c-oscp)}.k-asm{--kc:var(--c-asm)}.k-j{--kc:var(--c-j)}
 .bar{height:8px;background:var(--bd);border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .25s}
 .pg{padding:10px 12px;border-top:1px solid var(--bd);font-size:.9rem}
@@ -98,7 +98,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function on(id){return !!(S[id]&&S[id].v)}
 function setv(id,v){S[id]={v:v?1:0,t:Date.now()};save();later()}
 function exam(){return on("cfg:exam")}
-var PK={mach:1,oscp:1,qcm:1};
+var PK={mach:1,oscp:1};
 function paused(it){return exam()&&PK[it.k]===1&&!it.g}
 
 /* ---------- dates ---------- */
@@ -119,7 +119,7 @@ function hid(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))
 
 /* ---------- documents ---------- */
 var DOC={
- R:{n:"Roadmap 2026–2028",u:"https://claude.ai/artifact/1amQteeS1u5Rb2E8d6etK6",d:"BTS, OSCP et sélection ESNA. Les parties Python, C et Pi ne sont plus à jour."}
+ R:{n:"Roadmap 2026–2028",u:"https://claude.ai/artifact/1amQteeS1u5Rb2E8d6etK6",d:"BTS, OSCP et ESNA. Les parties Python, C et Pi ne sont plus à jour."}
 };
 var U={
  kubii:"https://www.kubii.com/fr/kits-nano-ordinateurs/4122-1865-kit-starter-raspberry-pi-5-3272496323568.html#/ram-4_gb",
@@ -184,12 +184,11 @@ function byO(a,b){return a.o-b.o}
  PS.push({n:"Machines THM du samedi",a:MAC});
 })();
 
-/* maths et révision : semaine type de la phase 1 */
+/* révision de la semaine (phase 1) */
 (function(){
  var dd,k,w;
  for(dd=D(START);iso(dd)<="2027-06-20";dd.setUTCDate(dd.getUTCDate()+1)){
   k=iso(dd);w=dd.getUTCDay();
-  if(!H[k]&&w==3&&k>="2027-02-03"&&k<="2027-06-15")aD(k,{id:"mt"+k,k:"maths",o:1,t:"Maths · 1 séance"});
   if(w==6)aD(k,{id:"rv"+k,k:"j",o:5,t:"Révision de la semaine",s:"Relis tes notes de la semaine."});
  }
 })();
@@ -204,8 +203,6 @@ function byO(a,b){return a.o-b.o}
   ps=m<"2028-02-01"?"PEN-200 : cours, exercices et labs":"Proving Grounds Practice";
   for(i=1;i<=4;i++)aW(m,{id:"wk"+m+".o"+i,k:"oscp",o:9+i,t:"OSCP · séance "+i+" sur 4",s:ps+" (1 h à 1 h 30)"});
   aW(m,{id:"wk"+m+".ol",k:"oscp",o:14,t:"OSCP · séance longue du week-end",s:ps});
-  aW(m,{id:"wk"+m+".mt",k:"maths",o:16,t:"Maths · 1 séance"});
-  if(m>="2028-01-03")aW(m,{id:"wk"+m+".qc",k:"qcm",o:17,t:"QCM d’entraînement",s:"Logique et mémoire."});
  }
 })();
 
@@ -213,7 +210,6 @@ function byO(a,b){return a.o-b.o}
 (function(){
  var m;
  for(m="2026-12";m<="2028-08";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
- for(m="2027-09";m<="2028-04";m=nextM(m))aM(m,{id:"en"+m,k:"j",o:16,t:m=="2027-09"?"Premier rapport de machine rédigé en anglais":"Un rapport de machine en anglais",s:m=="2027-09"?"Un rapport lisible, à refaire une fois par mois.":"Un par mois."});
 })();
 
 /* ---------- jalons, matériel, décisions ---------- */
@@ -227,9 +223,6 @@ var GR=[
 {ph:1,t:"Portfolio",doc:"R",k:"j",i:[
  {t:"Dépôt GitHub pour tes write-ups",s:"Une page par machine THM ou HTB : ce sont tes preuves pour l’oral de l’ESNA et pour l’alternance. Vérifie d’abord les règles de THM et de HTB sur la publication des write-ups.",due:"2026-12-31"}
 ]},
-{ph:1,t:"Anglais · jalon",doc:"R",k:"j",i:[
- {t:"Lire une page de doc technique en anglais",s:"Sans traducteur, en notant les mots inconnus.",mo:"2027-03"}
-]},
 {ph:2,t:"HTB · Linux (juillet et août 2027)",doc:"R",k:"mach",htb:1,s:"Une machine par jour au maximum. Note la technique d’accès, l’élévation de privilèges et ce qui t’a bloqué. Indice après 2 h, walkthrough après 4 h.",i:HL},
 {ph:2,t:"HTB · Windows",doc:"R",k:"mach",htb:1,i:HW},
 {ph:2,t:"HTB · Active Directory",doc:"R",k:"mach",htb:1,i:HA},
@@ -242,18 +235,6 @@ var GR=[
  {t:"Lab Active Directory en VM sur ton PC",s:"C’est la lacune principale de l’OSCP."},
  {t:"Cours PEN-200 et tous les exercices"},
  {t:"Challenge labs PEN-200"}
-]},
-{ph:3,t:"Anglais · jalon 2028",doc:"R",k:"j",i:[
- {t:"QCM d’anglais d’entraînement",s:"Score stable à ton niveau B2 ou plus.",mo:"2028-01"}
-]},
-{ph:3,t:"Sélection ESNA (janvier à avril 2028)",doc:"R",k:"j",s:"D’après l’ESNA, l’oral de 45 min et les tests pèsent plus que le dossier. Dates à confirmer avec l’école.",i:[
- {t:"Simulation d’oral de 45 min",key:"oral-2028-02",s:"Ton histoire en 5 points : pourquoi la cybersécurité et l’offensif, ton parcours THM, HTB et OSCP en une phrase, une machine difficile résolue et comment, ce que tu as compris de la sécurité, ce que tu veux apprendre à l’école et l’alternance cherchée. Entraîne-toi à voix haute, avec quelqu’un ou en t’enregistrant. Une simulation par mois.",mo:"2028-02"},
- {t:"Simulation d’oral de 45 min",key:"oral-2028-03",mo:"2028-03"},
- {t:"Simulation d’oral de 45 min",key:"oral-2028-04",mo:"2028-04"},
- {t:"Challenge technique chronométré n° 1",s:"THM ou HTB, au printemps 2028.",k:"mach"},
- {t:"Challenge technique chronométré n° 2",k:"mach"},
- {t:"Challenge technique chronométré n° 3",opt:1,k:"mach"},
- {t:"Portfolio GitHub à jour",s:"Tes write-ups THM et HTB."}
 ]},
 {ph:3,t:"Proving Grounds · Windows (février à avril 2028)",doc:"R",k:"mach",i:PW},
 {ph:3,t:"Proving Grounds · Active Directory",doc:"R",k:"mach",i:PA},
@@ -401,7 +382,7 @@ function todayView(){
  head(pre?(dn==1?"Départ demain":"Départ dans "+dn+" jours"):"Aujourd’hui",cap(longd(k))+" · "+PH[ph-1].n);
 
  if(exam()){
-  c=card("Période d’examens du BTS",null,"Les machines du week-end, l’OSCP et les QCM sont en pause. Allège le THM si besoin : le BTS ne passe jamais après.");
+  c=card("Période d’examens du BTS",null,"Les machines du week-end et l’OSCP sont en pause. Allège le THM si besoin : le BTS ne passe jamais après.");
   bw=el("div","bw");bt=el("button","","Désactiver");bt.type="button";bt.onclick=function(){setv("cfg:exam",false);render()};bw.appendChild(bt);c.ls.appendChild(bw);v.appendChild(c);
  }
  if(pre){
@@ -550,7 +531,7 @@ function plusView(){
  l=el("label","r k-j");cb=document.createElement("input");cb.type="checkbox";cb.checked=exam();
  cb.onchange=function(){setv("cfg:exam",cb.checked);render()};
  bw=el("div");bw.appendChild(el("b","","Période d’examens du BTS"));
- bw.appendChild(el("small","","Met en pause les machines du samedi, l’OSCP et les QCM d’entraînement. Les rooms THM restent, allégées si besoin."));
+ bw.appendChild(el("small","","Met en pause les machines du samedi et l’OSCP. Les rooms THM restent, allégées si besoin."));
  l.appendChild(cb);l.appendChild(bw);c.ls.appendChild(l);v.appendChild(c);
  GR.forEach(function(g){if(g.ph==0)v.appendChild(groupCard(g))});
  c=card("Règles d’or",null);
