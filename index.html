@@ -98,8 +98,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function on(id){return !!(S[id]&&S[id].v)}
 function setv(id,v){S[id]={v:v?1:0,t:Date.now()};save();later()}
 function exam(){return on("cfg:exam")}
-var PK={code:1,pi:1,asm:1,misc:1,oscp:1,qcm:1};
-function paused(it){return exam()&&PK[it.k]===1}
+var PK={mach:1,oscp:1,qcm:1};
+function paused(it){return exam()&&PK[it.k]===1&&!it.g}
 
 /* ---------- dates ---------- */
 function D(s){var p=s.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]))}
@@ -119,8 +119,7 @@ function hid(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))
 
 /* ---------- documents ---------- */
 var DOC={
- R:{n:"Roadmap 2026–2028",u:"https://claude.ai/artifact/1amQteeS1u5Rb2E8d6etK6",d:"BTS, OSCP et sélection ESNA : les phases, la semaine type, les décisions ouvertes."},
- P:{n:"Projets Raspberry Pi 5",u:"https://claude.ai/artifact/JXxqfTYkajZeQaGrun7Bqx",d:"Le fil rouge en 6 étapes, les bonus, la méthode MISC et la préparation de l’oral."}
+ R:{n:"Roadmap 2026–2028",u:"https://claude.ai/artifact/1amQteeS1u5Rb2E8d6etK6",d:"BTS, OSCP et sélection ESNA. Les parties Python, C et Pi ne sont plus à jour."}
 };
 var U={
  kubii:"https://www.kubii.com/fr/kits-nano-ordinateurs/4122-1865-kit-starter-raspberry-pi-5-3272496323568.html#/ram-4_gb",
@@ -129,8 +128,8 @@ var U={
  insa:"https://www.insa-centrevaldeloire.fr/sites/default/files/documents/2026/INSA_FICHE-FORMATION-STI_CMJN_V2.pdf"
 };
 var PH=[
- {n:"Phase 1",t:"Phase 1 · nov. 2026 – juin 2027",s:"THM, Python puis C, Raspberry Pi"},
- {n:"Phase 2",t:"Phase 2 · juillet – août 2027",s:"HTB, assembleur"},
+ {n:"Phase 1",t:"Phase 1 · nov. 2026 – juin 2027",s:"THM et machines du week-end"},
+ {n:"Phase 2",t:"Phase 2 · juillet – août 2027",s:"Machines HTB (la liste est dans Jalons)"},
  {n:"Phase 3",t:"Phase 3 · sept. 2027 – juin 2028",s:"BTS 2e année, OffSec, candidatures"},
  {n:"Phase 4",t:"Phase 4 · été 2028",s:"Examen OSCP, rentrée"}
 ];
@@ -185,62 +184,26 @@ function byO(a,b){return a.o-b.o}
  PS.push({n:"Machines THM du samedi",a:MAC});
 })();
 
-/* code, maths, Pi, révision : semaine type de la phase 1 */
-var PIS=[
- {n:0,name:"Mise en route",from:"2026-12-25",to:"2027-01-15",what:"Pi OS Lite 64 bits gravé par toi, ton utilisateur, SSH par clé, pare-feu simple, mises à jour"},
- {n:1,name:"Capteur en Python",from:"2027-01-16",to:"2027-02-15",what:"LED, bouton, capteur de température avec gpiozero, mesures horodatées dans un CSV"},
- {n:2,name:"Sauvegarde automatique",from:"2027-02-16",to:"2027-02-28",what:"rsync via SSH planifié avec cron ou un timer systemd, de tes mesures et de tes notes"},
- {n:3,name:"TCP chiffré",from:"2027-03-01",to:"2027-03-31",what:"serveur TCP en Python sur ton PC, le Pi lui envoie ses mesures, puis chiffrement (ssl ou AES-GCM)"},
- {n:4,name:"Client en C",from:"2027-04-01",to:"2027-06-30",what:"client réécrit en C (sockets POSIX), gcc, gdb ; assembleur ARM64 lu avec objdump et comparé au x86-64"},
- {n:5,name:"Tableau de bord web",from:"2027-07-01",to:"2027-08-31",what:"Flask et SQLite avec une page de connexion, puis relecture de ton code comme un auditeur"}
-];
-function pstep(k){var i;for(i=0;i<PIS.length;i++)if(k>=PIS[i].from&&k<=PIS[i].to)return PIS[i];return null}
-function topic(k){
- if(k<"2027-01-01")return["Python","variables, conditions, boucles"];
- if(k<"2027-02-01")return["Python","fonctions, listes, dictionnaires, fichiers"];
- if(k<"2027-04-01")return["Python","mini-projets (scanner de ports, requêtes HTTP)"];
- if(k<"2027-05-01")return["C","bases, compilation, pointeurs"];
- if(k<"2027-06-01")return["C","tableaux, mémoire, débogage avec gdb"];
- return["C","petit outil en ligne de commande"];
-}
+/* maths et révision : semaine type de la phase 1 */
 (function(){
- var dd,k,w,hol,tp,pd=[],q,qk,pc={},pn={},st;
+ var dd,k,w;
  for(dd=D(START);iso(dd)<="2027-06-20";dd.setUTCDate(dd.getUTCDate()+1)){
-  k=iso(dd);w=dd.getUTCDay();hol=H[k];
-  if(!hol&&(w==2||w==4)&&k>="2026-12-01"&&k<="2027-06-15"){tp=topic(k);aD(k,{id:"cd"+k,k:"code",o:2,t:tp[0]+" · 30 min",s:tp[1]})}
-  if(!hol&&w==3&&k>="2027-02-03"&&k<="2027-06-15"){aD(k,{id:"mt"+k,k:"maths",o:1,t:"Maths · 1 séance"})}
-  if(w==6){
-   if(k>="2026-12-01"&&k<"2026-12-26"){tp=topic(k);aD(k,{id:"cd"+k,k:"code",o:2,t:tp[0]+" · 45 min",s:tp[1]})}
-   aD(k,{id:"rv"+k,k:"j",o:5,t:"Révision de la semaine",s:"Relis tes notes de la semaine."});
-  }
+  k=iso(dd);w=dd.getUTCDay();
+  if(!H[k]&&w==3&&k>="2027-02-03"&&k<="2027-06-15")aD(k,{id:"mt"+k,k:"maths",o:1,t:"Maths · 1 séance"});
+  if(w==6)aD(k,{id:"rv"+k,k:"j",o:5,t:"Révision de la semaine",s:"Relis tes notes de la semaine."});
  }
- /* séances Pi : le samedi, à la place des 45 min de code, puis en juillet-août */
- for(q=D("2026-12-26");iso(q)<="2027-08-21";q.setUTCDate(q.getUTCDate()+7)){
-  qk=iso(q);if(qk>"2027-06-19"&&qk<"2027-07-03")continue;pd.push(qk);
- }
- pd.forEach(function(x){st=pstep(x);pc[st.n]=(pc[st.n]||0)+1});
- pd.forEach(function(x){st=pstep(x);pn[st.n]=(pn[st.n]||0)+1;
-  aD(x,{id:"pi"+x,k:"pi",o:4,t:"Pi · étape "+st.n+" : "+st.name,s:"séance "+pn[st.n]+" sur "+pc[st.n]+" · "+st.what});
- });
 })();
 
-/* objectifs de la semaine : fin de phase 1, phases 2 et 3 */
+/* objectifs de la semaine : fin de phase 1, phase 2 et phase 3 */
 (function(){
- var m,i,ps,o;
- aW("2027-06-21",{id:"wk2027-06-21.pz",k:"j",o:10,t:"Pause : une semaine sans étude",s:"Pas de THM, pas de code."});
+ var m,i,ps;
+ aW("2027-06-21",{id:"wk2027-06-21.pz",k:"j",o:10,t:"Pause : une semaine sans étude",s:"Pas de THM : repos complet."});
  aW("2027-06-28",{id:"wk2027-06-28.rv",k:"j",o:10,t:"Révision de tes notes",s:"Relis tes notes THM avant de passer à HTB."});
- for(m="2027-07-05",i=0;m<="2027-08-16";m=addk(m,7),i++){
-  ps=i<4?"Microcorruption, TIS-100 ou Human Resource Machine":"Lis l’assembleur x86 de tes propres programmes C avec gdb";
-  aW(m,{id:"wk"+m+".a1",k:"asm",o:10,t:"Assembleur · séance 1 sur 2",s:ps});
-  aW(m,{id:"wk"+m+".a2",k:"asm",o:11,t:"Assembleur · séance 2 sur 2",s:ps});
-  aW(m,{id:"wk"+m+".cc",k:"code",o:12,t:"Python ou C · 1 séance",s:"Pour ne rien perdre."});
- }
  aW("2027-08-23",{id:"wk2027-08-23.pz",k:"j",o:10,t:"Pause : une semaine complète sans écran d’étude",s:"Avant la rentrée de septembre."});
  for(m="2027-09-06";m<="2028-04-24";m=addk(m,7)){
   ps=m<"2028-02-01"?"PEN-200 : cours, exercices et labs":"Proving Grounds Practice";
   for(i=1;i<=4;i++)aW(m,{id:"wk"+m+".o"+i,k:"oscp",o:9+i,t:"OSCP · séance "+i+" sur 4",s:ps+" (1 h à 1 h 30)"});
   aW(m,{id:"wk"+m+".ol",k:"oscp",o:14,t:"OSCP · séance longue du week-end",s:ps});
-  aW(m,{id:"wk"+m+".cc",k:"code",o:15,t:"Code · C ou assembleur",s:"1 séance ; pwn.college par petites doses."});
   aW(m,{id:"wk"+m+".mt",k:"maths",o:16,t:"Maths · 1 séance"});
   if(m>="2028-01-03")aW(m,{id:"wk"+m+".qc",k:"qcm",o:17,t:"QCM d’entraînement",s:"Logique et mémoire."});
  }
@@ -248,9 +211,8 @@ function topic(k){
 
 /* tâches du mois */
 (function(){
- var m,ML={"2027-02":"système et scripts","2027-03":"réseau (étape 3)","2027-04":"bas niveau (étape 4)","2027-05":"bas niveau (étape 4)","2027-07":"web (étape 5)","2027-08":"web (étape 5)"};
+ var m;
  for(m="2026-12";m<="2028-08";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
- for(m in ML)aM(m,{id:"ms"+m,k:"misc",o:15,t:"MISC · un article, un mini-labo",s:"Choisis un article "+ML[m]+". La méthode est dans l’onglet Plus."});
  for(m="2027-09";m<="2028-04";m=nextM(m))aM(m,{id:"en"+m,k:"j",o:16,t:m=="2027-09"?"Premier rapport de machine rédigé en anglais":"Un rapport de machine en anglais",s:m=="2027-09"?"Un rapport lisible, à refaire une fois par mois.":"Un par mois."});
 })();
 
@@ -262,43 +224,15 @@ var PW=["Algernon","Access","Authby","Heist","Internal","Resourced","Squid","She
 var PA=["Nagoya","Osaka","Vault","Hutch","Nara"];
 var PL=["Twiggy","Exfiltrated","Blackgate","Cockpit","Codo","Extplorer","ClamAV","Pelican","Clue","Zipper"];
 var GR=[
-{ph:1,t:"Matériel et mise en place",doc:"P",k:"pi",s:"Le Pi doit arriver le 25 décembre.",i:[
- {t:"Commander le kit Pi 5 Kubii (4 Go, 204 €)",s:"Si ce n’est pas déjà fait. Le stock est tendu : regarde la date de livraison estimée avant de payer.",due:"2026-11-27",u:U.kubii},
- {t:"Clavier, souris et écran HDMI",s:"Pour le premier démarrage, si tu n’en as pas. Ensuite le Pi se pilote en SSH depuis ton PC.",due:"2026-12-18"},
- {t:"Kit d’électronique pour débutant",s:"LED, résistances, plaque d’essai, fils, boutons, capteur de température. Choisis un kit dont la doc couvre le Pi 5 : tu utiliseras gpiozero. Il sert dès l’étape 1, en janvier.",due:"2026-12-20"},
- {t:"Dépôt GitHub du fil rouge",s:"Un dossier par étape, du code commenté, un schéma et un README en anglais. Jamais de mot de passe ni de clé privée dans le code.",due:"2026-12-24"}
+{ph:1,t:"Portfolio",doc:"R",k:"j",i:[
+ {t:"Dépôt GitHub pour tes write-ups",s:"Une page par machine THM ou HTB : ce sont tes preuves pour l’oral de l’ESNA et pour l’alternance. Vérifie d’abord les règles de THM et de HTB sur la publication des write-ups.",due:"2026-12-31"}
 ]},
-{ph:1,t:"Fil rouge Pi · étapes 0 à 4",doc:"P",k:"pi",s:"À chaque étape : le code, un schéma et un README en anglais sur GitHub. Une étape à la fois.",i:[
- {t:"Pi reçu et configuré",s:"Raspberry Pi OS installé, SSH activé.",due:"2026-12-31"},
- {t:"Étape 0 · Mise en route",s:"Fini quand : tu te connectes en SSH par clé depuis ton PC et tu sais lister les ports ouverts.",due:"2027-01-15"},
- {t:"Première LED en Python",s:"La LED clignote avec ton script.",mo:"2027-01"},
- {t:"Étape 1 · Capteur en Python",s:"Fini quand : le script tourne 24 h sans erreur.",due:"2027-02-15"},
- {t:"Étape 2 · Sauvegarde automatique",s:"Fini quand : une sauvegarde part chaque nuit et tu as testé une restauration.",due:"2027-02-28"},
- {t:"Client et serveur TCP en Python",s:"Deux programmes qui s’échangent un message.",mo:"2027-03"},
- {t:"Étape 3 · TCP chiffré",s:"Fini quand : dans Wireshark, les données sont lisibles avant le chiffrement et illisibles après.",due:"2027-03-31"},
- {t:"Étape 4 · Client en C",s:"Fini quand : tu expliques à voix haute la pile et un appel de fonction.",due:"2027-06-30"},
- {t:"Programme C analysé avec gdb",s:"Tu lis son assembleur ARM64.",mo:"2027-06"}
+{ph:1,t:"Anglais · jalon",doc:"R",k:"j",i:[
+ {t:"Lire une page de doc technique en anglais",s:"Sans traducteur, en notant les mots inconnus.",mo:"2027-03"}
 ]},
-{ph:1,t:"MISC et anglais · jalons",doc:"R",k:"misc",i:[
- {t:"MISC : 1re lecture avec glossaire personnel",s:"Chaque terme inconnu est cherché et noté.",mo:"2027-01"},
- {t:"Anglais : lire une page de doc technique",s:"Sans traducteur, en notant les mots inconnus.",mo:"2027-03",k:"j"},
- {t:"MISC : relecture du même numéro",s:"Tu comprends l’intro et la conclusion de chaque article.",mo:"2027-06"}
-]},
-{ph:1,t:"Bonus · tes propres outils Python (printemps 2027)",doc:"P",k:"code",s:"Optionnel, 3 séances. Teste-les uniquement sur tes propres machines, en visant ton Pi.",i:[
- {t:"Scanner de ports TCP",opt:1},
- {t:"Récupérateur de bannières de services",opt:1},
- {t:"Outil qui calcule et compare des empreintes (hash)",opt:1}
-]},
-{ph:2,t:"HTB · Linux (juillet et août 2027)",doc:"R",k:"mach",s:"Une machine par jour au maximum. Note la technique d’accès, l’élévation de privilèges et ce qui t’a bloqué. Indice après 2 h, walkthrough après 4 h.",i:HL},
-{ph:2,t:"HTB · Windows",doc:"R",k:"mach",i:HW},
-{ph:2,t:"HTB · Active Directory",doc:"R",k:"mach",i:HA},
-{ph:2,t:"Fil rouge Pi · étape 5 et bonus UART",doc:"P",k:"pi",i:[
- {t:"Étape 5 · Tableau de bord web",s:"Fini quand : tu montres la ligne qui permet une injection SQL et celle qui la corrige.",due:"2027-08-21"},
- {t:"Adaptateur USB-série 3,3 V",s:"À acheter seulement si tu fais le bonus UART.",opt:1},
- {t:"UART · séance 1 : active la console série du Pi",opt:1},
- {t:"UART · séance 2 : relie l’adaptateur (TX, RX, GND) et connecte-toi depuis ton PC",opt:1},
- {t:"UART · séance 3 : capture le bus I2C avec un analyseur logique et PulseView",s:"Livrable du bonus : photo du montage, capture et README.",opt:1}
-]},
+{ph:2,t:"HTB · Linux (juillet et août 2027)",doc:"R",k:"mach",htb:1,s:"Une machine par jour au maximum. Note la technique d’accès, l’élévation de privilèges et ce qui t’a bloqué. Indice après 2 h, walkthrough après 4 h.",i:HL},
+{ph:2,t:"HTB · Windows",doc:"R",k:"mach",htb:1,i:HW},
+{ph:2,t:"HTB · Active Directory",doc:"R",k:"mach",htb:1,i:HA},
 {ph:2,t:"Fin août 2027",doc:"R",k:"j",i:[
  {t:"Contrôle : je roote seul une machine facile ou intermédiaire en 3 à 4 h",due:"2027-08-22"},
  {t:"Bilan : liste les types de machines ratés",s:"Cette liste guidera ta préparation OffSec.",due:"2027-08-22"}
@@ -309,22 +243,17 @@ var GR=[
  {t:"Cours PEN-200 et tous les exercices"},
  {t:"Challenge labs PEN-200"}
 ]},
-{ph:3,t:"MISC et anglais · jalons 2027-2028",doc:"R",k:"misc",i:[
- {t:"MISC : articles web, réseau et système",s:"Tu suis l’essentiel de ces articles.",mo:"2027-12"},
- {t:"Anglais : QCM d’entraînement",s:"Score stable à ton niveau B2 ou plus.",mo:"2028-01",k:"j"}
-]},
-{ph:3,t:"Fil rouge Pi · options (dès septembre 2027)",doc:"P",k:"pi",s:"Seulement si le BTS et la préparation OffSec te laissent du temps.",i:[
- {t:"Étape 6 · Conteneurs",s:"Docker, reverse proxy (nginx ou Caddy), HTTPS auto-signé. Fini quand : ton application tourne dans un conteneur derrière le proxy.",opt:1},
- {t:"Étape 7 · Tunnels",s:"Tunnels SSH (-L, -R, -D), puis WireGuard entre ton PC et le Pi. Fini quand : tu atteins le tableau de bord à travers un tunnel.",opt:1}
+{ph:3,t:"Anglais · jalon 2028",doc:"R",k:"j",i:[
+ {t:"QCM d’anglais d’entraînement",s:"Score stable à ton niveau B2 ou plus.",mo:"2028-01"}
 ]},
 {ph:3,t:"Sélection ESNA (janvier à avril 2028)",doc:"R",k:"j",s:"D’après l’ESNA, l’oral de 45 min et les tests pèsent plus que le dossier. Dates à confirmer avec l’école.",i:[
- {t:"Simulation d’oral de 45 min",key:"oral-2028-02",s:"Ton histoire en 5 points : pourquoi la cybersécurité et l’offensif, le fil rouge en une phrase, un problème difficile résolu, ce que tu as compris de la sécurité, ce que tu veux apprendre et l’alternance cherchée. Entraîne-toi à voix haute, avec quelqu’un ou en t’enregistrant. Une simulation par mois.",mo:"2028-02"},
+ {t:"Simulation d’oral de 45 min",key:"oral-2028-02",s:"Ton histoire en 5 points : pourquoi la cybersécurité et l’offensif, ton parcours THM, HTB et OSCP en une phrase, une machine difficile résolue et comment, ce que tu as compris de la sécurité, ce que tu veux apprendre à l’école et l’alternance cherchée. Entraîne-toi à voix haute, avec quelqu’un ou en t’enregistrant. Une simulation par mois.",mo:"2028-02"},
  {t:"Simulation d’oral de 45 min",key:"oral-2028-03",mo:"2028-03"},
  {t:"Simulation d’oral de 45 min",key:"oral-2028-04",mo:"2028-04"},
  {t:"Challenge technique chronométré n° 1",s:"THM ou HTB, au printemps 2028.",k:"mach"},
  {t:"Challenge technique chronométré n° 2",k:"mach"},
  {t:"Challenge technique chronométré n° 3",opt:1,k:"mach"},
- {t:"Portfolio GitHub à jour",s:"Write-ups THM et HTB, scripts Python, projets Pi."}
+ {t:"Portfolio GitHub à jour",s:"Tes write-ups THM et HTB."}
 ]},
 {ph:3,t:"Proving Grounds · Windows (février à avril 2028)",doc:"R",k:"mach",i:PW},
 {ph:3,t:"Proving Grounds · Active Directory",doc:"R",k:"mach",i:PA},
@@ -359,11 +288,9 @@ var GR=[
  {t:"Prépa ATS ou entrée directe ?",s:"L’Étudiant recommande un an de prépa ATS après un BTS ; avec la prépa, l’entrée en école se décale à septembre 2029. À décider avant la fin 2027.",due:"2027-12-31",u:U.etu},
  {t:"Garder 2 ou 3 écoles de secours en cybersécurité",s:"Voie d’admission après un BTS, épreuves (maths, anglais, entretien) et dates de candidature : tout est à chercher sur le site de chaque école."},
  {t:"Piste INSA Centre Val de Loire (Bourges)",s:"Cursus Sécurité informatique – Cybersécurité, labellisé SecNumEdu par l’ANSSI. Le BTS SIO-SISR y est réservé au statut d’apprenti. Vérifie les dates de candidature sur leur site.",u:U.insa},
- {t:"Demander au CNED si un projet personnel peut figurer dans ton dossier",s:"Pour le fil rouge Pi."},
  {t:"Demander au CNED les dates des épreuves du BTS 2028",s:"Pour poser la pause OSCP quelques semaines avant."},
  {t:"OffSec : vérifier l’offre avant l’achat",s:"Durée d’un an, 2 tentatives d’examen et prix. Vérifie aussi jusqu’à quand les tentatives restent valables et le délai entre deux tentatives.",due:"2027-09-01"},
- {t:"Décider de la date de la 1re tentative OSCP",s:"Juillet 2028 par défaut. Si l’ESNA te demande un contrat d’alternance avant juillet 2028, avance-la à mars–avril 2028.",due:"2027-10-31"},
- {t:"Règles de THM et de HTB pour les write-ups",s:"Vérifie-les avant de publier un write-up."}
+ {t:"Décider de la date de la 1re tentative OSCP",s:"Juillet 2028 par défaut. Si l’ESNA te demande un contrat d’alternance avant juillet 2028, avance-la à mars–avril 2028.",due:"2027-10-31"}
 ]}
 ];
 GR.forEach(function(g){
@@ -375,22 +302,16 @@ GR.forEach(function(g){
  });
 });
 
+var HT=[];
+GR.forEach(function(g){if(g.htb)g.i.forEach(function(it){HT.push(it)})});
 var RULES=[
- "Le BTS d’abord : en période d’examens, Python et C passent en pause en premier, puis tu allèges le THM.",
+ "Le BTS d’abord : en période d’examens, mets en pause les machines du week-end et l’OSCP, puis allège le THM.",
  "Une seule ressource à la fois : on termine avant d’en ouvrir une autre.",
  "Aucune room ni machine refaite deux fois.",
  "Un jour de repos par semaine et un sommeil régulier.",
  "Bilan mensuel de 10 minutes : ce que j’ai terminé, retenu, décalé.",
- "Du retard ? On décale le planning, on ne cumule pas. Ne double jamais une séance pour rattraper la précédente.",
- "Machines : indice après 2 h, walkthrough après 4 h, et tu notes ce qui t’a bloqué.",
- "Pi : une séance par semaine au maximum (le samedi, jusqu’à 1 h 30 si le BTS le permet). Aucune redirection de port sur ta box, jamais plus de 3,3 V sur les broches GPIO."
-];
-var MISC=[
- "Choisis un article lié à l’étape en cours : réseau pendant l’étape 3, bas niveau pendant l’étape 4, web pendant l’étape 5.",
- "Lis l’intro et la conclusion, puis note chaque terme inconnu dans un glossaire personnel et cherche-le.",
- "Reproduis la notion centrale en moins de 50 lignes ou en une manipulation : un paquet décodé à la main, une fonction observée dans gdb.",
- "Écris trois phrases en anglais : ce que l’article affirme, ce que tu as reproduit, ce qui reste flou.",
- "Relis le même article six mois plus tard et mesure ce que tu comprends en plus."
+ "Du retard ? On décale le planning, on ne cumule pas.",
+ "Machines : indice après 2 h, walkthrough après 4 h, et tu notes ce qui t’a bloqué."
 ];
 
 /* semaines */
@@ -434,7 +355,7 @@ function card(t,r,sub,doc){
  var c=el("div","cd"),h=el("h3"),b=el("b","",t),sp=el("span");
  h.appendChild(b);
  if(r!=null)sp.appendChild(document.createTextNode(r));
- if(doc&&DOC[doc]){var a=el("a","","↗ "+(doc=="P"?"Pi":"Roadmap"));a.href=DOC[doc].u;a.target="_blank";a.rel="noopener";sp.appendChild(a)}
+ if(doc&&DOC[doc]){var a=el("a","","↗ "+"Roadmap");a.href=DOC[doc].u;a.target="_blank";a.rel="noopener";sp.appendChild(a)}
  h.appendChild(sp);c.appendChild(h);
  if(sub)c.appendChild(el("p","",sub));
  c.ls=el("div","ls");c.appendChild(c.ls);return c;
@@ -476,11 +397,11 @@ function lagText(k){
 }
 
 function todayView(){
- var k=todayK(),v=el("div"),pre=k<START,wd=D(k).getUTCDay(),ph=phOf(pre?START:k),c,i,its=[],pz=0,nx,mx,dn=Math.round((D(START)-D(k))/864e5),done,lg,bw,bt,wi,mi,soon,lim,n,sq;
+ var k=todayK(),v=el("div"),pre=k<START,wd=D(k).getUTCDay(),ph=phOf(pre?START:k),c,i,its=[],pz=0,nx,mx,dn=Math.round((D(START)-D(k))/864e5),done,lg,bw,bt,wi,mi,soon,lim,n,sq,hx;
  head(pre?(dn==1?"Départ demain":"Départ dans "+dn+" jours"):"Aujourd’hui",cap(longd(k))+" · "+PH[ph-1].n);
 
  if(exam()){
-  c=card("Période d’examens du BTS",null,"Le code, le Pi, l’assembleur, MISC et l’OSCP sont en pause. Allège le THM si besoin : le BTS ne passe jamais après.");
+  c=card("Période d’examens du BTS",null,"Les machines du week-end, l’OSCP et les QCM sont en pause. Allège le THM si besoin : le BTS ne passe jamais après.");
   bw=el("div","bw");bt=el("button","","Désactiver");bt.type="button";bt.onclick=function(){setv("cfg:exam",false);render()};bw.appendChild(bt);c.ls.appendChild(bw);v.appendChild(c);
  }
  if(pre){
@@ -503,8 +424,16 @@ function todayView(){
   c.ls.appendChild(bw);
   v.appendChild(c);
  }
+ /* HTB : prochaine machine de la liste (juillet et août 2027) */
+ if(k>="2027-07-01"&&k<="2027-08-22"&&work(k)){
+  hx=nextU(HT);
+  if(hx){
+   c=card("HTB · prochaine machine",cntOn(HT)+" / "+HT.length,"Une machine par jour au maximum. Note la technique d’accès, l’élévation de privilèges et ce qui t’a bloqué.");
+   c.ls.appendChild(row(hx,{meta:hx.g.t}));v.appendChild(c);
+  }
+ }
  /* aujourd'hui */
- if(MCD[k]||(wd==6&&k>MAC[MAC.length-1].d&&nextU(MAC))){mx=nextU(MAC);if(mx)its.push([mx,{meta:mx.d==k?"":("Prévue le "+lab(mx.d)+(mx.d<k?" · en retard":" · en avance")),late:mx.d<k}])}
+ if(MCD[k]||(wd==6&&k>MAC[MAC.length-1].d&&nextU(MAC))){mx=nextU(MAC);if(mx&&paused(mx))pz++;else if(mx)its.push([mx,{meta:mx.d==k?"":("Prévue le "+lab(mx.d)+(mx.d<k?" · en retard":" · en avance")),late:mx.d<k}])}
  (DAY[k]||[]).slice().sort(byO).forEach(function(it){if(paused(it))pz++;else its.push([it,{}])});
  if(its.length){
   n=0;its.forEach(function(x){if(on(x[0].id))n++});
@@ -512,8 +441,8 @@ function todayView(){
   its.forEach(function(x){c.ls.appendChild(row(x[0],x[1]))});
   v.appendChild(c);
  }
- if(pz){c=card("En pause (examens)",null,pz+(pz>1?" séances de code ou de Pi sont":" séance de code ou de Pi est")+" en pause aujourd’hui.");v.appendChild(c)}
- if(!pre&&!sq&&wd==0){c=card("Dimanche",null,"Repos, ou lecture légère de MISC si tu en as envie.");v.appendChild(c)}
+ if(pz){c=card("En pause (examens)",null,pz+(pz>1?" séances sont":" séance est")+" en pause aujourd’hui (examens).");v.appendChild(c)}
+ if(!pre&&!sq&&wd==0){c=card("Dimanche",null,"Repos.");v.appendChild(c)}
  else if(!pre&&H[k]){c=card("Jour férié",null,"Pas de room aujourd’hui.");v.appendChild(c)}
  /* cette semaine */
  wi=(WK[mon(k)]||[]).slice().sort(byO).filter(function(it){return !paused(it)});
@@ -540,8 +469,8 @@ function todayView(){
   v.appendChild(c);
  }
  if(!v.childNodes.length){c=card("Rien de prévu aujourd’hui",null,"Regarde l’onglet Semaines ou Jalons pour la suite.");v.appendChild(c)}
- var ft=el("p","ft"),a1=el("a","","↗ "+DOC.R.n),a2=el("a","","↗ "+DOC.P.n);
- a1.href=DOC.R.u;a2.href=DOC.P.u;a1.target=a2.target="_blank";a1.rel=a2.rel="noopener";ft.appendChild(a1);ft.appendChild(a2);v.appendChild(ft);
+ var ft=el("p","ft"),a1=el("a","","↗ "+DOC.R.n);
+ a1.href=DOC.R.u;a1.target="_blank";a1.rel="noopener";ft.appendChild(a1);v.appendChild(ft);
  if(!T){v.appendChild(el("p","ft","Pour retrouver tes cases sur l’autre appareil, active la synchronisation dans l’onglet Plus."))}
  return v;
 }
@@ -611,7 +540,7 @@ function plusView(){
  head("Plus","Documents, règles et réglages");
  var v=el("div"),c,l,cb,bw,k,ol,det,i,a,f,inp,btn,st;
  c=card("Tes documents",null);
- ["R","P"].forEach(function(key){
+ ["R"].forEach(function(key){
   a=el("a","dc");a.href=DOC[key].u;a.target="_blank";a.rel="noopener";
   a.appendChild(el("b","",DOC[key].n+" ↗"));a.appendChild(el("small","",DOC[key].d));
   c.ls.appendChild(a);
@@ -621,13 +550,11 @@ function plusView(){
  l=el("label","r k-j");cb=document.createElement("input");cb.type="checkbox";cb.checked=exam();
  cb.onchange=function(){setv("cfg:exam",cb.checked);render()};
  bw=el("div");bw.appendChild(el("b","","Période d’examens du BTS"));
- bw.appendChild(el("small","","Met en pause le code, le Pi, l’assembleur, MISC et l’OSCP. Le THM reste, allégé si besoin."));
+ bw.appendChild(el("small","","Met en pause les machines du samedi, l’OSCP et les QCM d’entraînement. Les rooms THM restent, allégées si besoin."));
  l.appendChild(cb);l.appendChild(bw);c.ls.appendChild(l);v.appendChild(c);
  GR.forEach(function(g){if(g.ph==0)v.appendChild(groupCard(g))});
  c=card("Règles d’or",null);
  ol=el("ul","rl");RULES.forEach(function(x){ol.appendChild(el("li","",x))});c.ls.appendChild(ol);v.appendChild(c);
- c=card("Méthode MISC : un article, un mini-labo",null);
- ol=el("ol","rl");MISC.forEach(function(x){ol.appendChild(el("li","",x))});c.ls.appendChild(ol);v.appendChild(c);
  c=card("Synchronisation",null,"Tes cases sont enregistrées dans un gist privé GitHub, avec un jeton qui n’a que le droit « gist ». Même jeton sur chaque appareil.");
  bw=el("div","bw");st=el("small","",STAT);st.id="st2";st.style.cssText="display:block;margin-bottom:8px;color:var(--mu)";bw.appendChild(st);
  btn=el("button","",T?"Changer le jeton":"Ajouter le jeton");btn.type="button";
@@ -639,7 +566,7 @@ function plusView(){
  btn.onclick=function(){f.hidden=!f.hidden;if(!f.hidden)inp.focus()};
  f.appendChild(inp);f.appendChild(sv);c.ls.appendChild(f);
  v.appendChild(c);
- v.appendChild(el("p","ft","Version du 22 novembre 2026 · départ le 23 novembre"));
+ v.appendChild(el("p","ft","Version du 23 novembre 2026 · sans Python, C ni Pi"));
  return v;
 }
 
@@ -692,7 +619,7 @@ function sync(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();sync()}});
 window.addEventListener("online",sync);
-window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,render:render,proj:proj,weekItems:weekItems,go:go};
+window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,render:render,proj:proj,weekItems:weekItems,go:go};
 render();sync();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
