@@ -128,7 +128,7 @@ var U={
  insa:"https://www.insa-centrevaldeloire.fr/sites/default/files/documents/2026/INSA_FICHE-FORMATION-STI_CMJN_V2.pdf"
 };
 var PH=[
- {n:"Parcours THM",t:"Parcours THM · janvier – juillet 2027",s:"Lundi à vendredi : une room par jour. Samedi et dimanche : CTF red team."}
+ {n:"Parcours THM",t:"Parcours THM · janvier – juin 2027",s:"Lundi à vendredi : une room par jour. Samedi et dimanche : CTF red team. Parcours finis : CTF tous les jours."}
 ];
 function phOf(k){return 1}
 
@@ -203,26 +203,26 @@ function byO(a,b){return a.o-b.o}
   }
   d.setUTCDate(d.getUTCDate()+1);
  }
- /* CTF du week-end */
- var c=START;
- function nc(){while(work(c))c=addk(c,1);var r=c;c=addk(c,1);return r}
+ /* CTF : le week-end, puis tous les jours après la dernière room */
+ var c=START,fin=SEQ[SEQ.length-1].d;
+ function nc(){while(work(c)&&c<=fin)c=addk(c,1);var r=c;c=addk(c,1);return r}
  CTF.forEach(function(g){
   g[2]=[];
   g[1].forEach(function(x){
    var q=x[2],we=q/2,m={id:"ctf-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),k:"mach",o:3,t:"CTF : "+x[0],n:q,ds:[]},i;
-   m.s=x[1]+(q>1?" · prévu sur "+(we>1?we+" week-ends":"1 week-end"):"");
    for(i=0;i<q;i++)m.ds.push(nc());
+   m.s=x[1]+(q>1?" · prévu sur "+(m.ds[0]>fin&&work(m.ds[0])?q+" jours":we>1?we+" week-ends":"1 week-end"):"");
    m.d=m.ds[0];m.e=m.ds[q-1];
    reg(m);MAC.push(m);g[2].push(m);m.ds.forEach(function(k){MCD[k]=m});
   });
  });
- PS.push({n:"CTF red team du week-end",a:MAC});
+ PS.push({n:"CTF red team",a:MAC});
 })();
 
 /* tâches du mois */
 (function(){
  var m;
- for(m="2027-01";m<="2027-07";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
+ for(m="2027-01";m<="2027-06";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
 })();
 
 /* ---------- jalons ---------- */
@@ -240,7 +240,7 @@ var HT=[];
 GR.forEach(function(g){if(g.htb)g.i.forEach(function(it){HT.push(it)})});
 var RULES=[
  "Du lundi au vendredi : une room par jour, dans l’ordre des parcours.",
- "Samedi et dimanche : les CTF red team, dans l’ordre de la liste.",
+ "Samedi et dimanche : les CTF red team, dans l’ordre de la liste. Une fois les parcours finis : tous les jours.",
  "Aucune room ni aucun CTF refait deux fois.",
  "Un sommeil régulier.",
  "Bilan mensuel de 10 minutes : ce que j’ai terminé, retenu, décalé.",
@@ -264,7 +264,8 @@ function weekItems(m){
   a=[].concat(DAY[k]||[],SQD[k]?[SQD[k]]:[],MCD[k]?[MCD[k]]:[]).sort(byO);
   a.forEach(function(it){
    if(it.ds&&i>0&&MCD[addk(k,-1)]===it)return;
-   out.push({it:it,pre:it.ds&&MCD[addk(k,1)]===it?fmt(k,{weekday:"short",day:"numeric"})+" et "+lab(addk(k,1)):lab(k)});
+   var j=i;while(it.ds&&j<6&&MCD[addk(m,j+1)]===it)j++;
+   out.push({it:it,pre:j>i?fmt(k,{weekday:"short",day:"numeric"})+(j>i+1?" au ":" et ")+lab(addk(m,j)):lab(k)});
   });
  }
  return out;
@@ -356,10 +357,10 @@ function todayView(){
   c.ls.appendChild(bw);
   v.appendChild(c);
  }
- /* CTF : prochain CTF non fait, le samedi et le dimanche */
- if(!pre&&!work(k)&&(mx=nextU(MAC))){
+ /* CTF : prochain CTF non fait, le week-end, et tous les jours quand toutes les rooms sont faites */
+ if(!pre&&(!work(k)||!nextU(SEQ))&&(mx=nextU(MAC))){
   i=mx.ds.indexOf(k);
-  c=card("CTF du week-end",cntOn(MAC)+" / "+MAC.length);
+  c=card(work(k)?"CTF du jour":"CTF du week-end",cntOn(MAC)+" / "+MAC.length);
   c.ls.appendChild(row(mx,{meta:i>=0?(mx.n>1?"Jour "+(i+1)+" sur "+mx.n:"Prévu aujourd’hui"):mx.e<k?"Prévu le "+lab(mx.e)+" · en retard":mx.d>k?"Prévu le "+lab(mx.d)+" · en avance":"",late:mx.e<k}));
   v.appendChild(c);
  }
