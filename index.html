@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Plan 2028">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Plan 2026–2028</title>
+<title>Parcours THM</title>
 <style>
 :root{--bg:#f5f7fa;--sf:#fff;--fg:#14202e;--mu:#5f6b7a;--bd:#dde3ea;--ac:#0b6bcb;--ok:#1a8f5c;--wa:#b4531a;
 --c-thm:#0b6bcb;--c-mach:#7a4fd6;--c-code:#1a8f5c;--c-pi:#d9822b;--c-maths:#0e8a9b;--c-misc:#b5486b;--c-oscp:#c0392b;--c-asm:#8a6d1a;--c-j:#9aa5b1;color-scheme:light}
@@ -81,7 +81,7 @@ details.me>summary{padding:10px 12px;font-weight:600;font-size:.95rem;cursor:poi
 </style>
 </head>
 <body>
-<header><h1 id="h1">Plan 2026–2028</h1><p class="sub" id="sb"></p><p class="st" id="st">Synchronisation désactivée</p></header>
+<header><h1 id="h1">Parcours THM</h1><p class="sub" id="sb"></p><p class="st" id="st">Synchronisation désactivée</p></header>
 <main id="v"></main>
 <nav id="nv">
 <button type="button" data-t="a"><b>🏠</b>Aujourd’hui</button>
@@ -91,13 +91,13 @@ details.me>summary{padding:10px 12px;font-weight:600;font-size:.95rem;cursor:poi
 </nav>
 <script>
 (function(){
-var KEY="oscp26c",DESC="suivi-oscp-2026",START="2026-11-23",S={},T="",G="",busy=false,timer=null,rt=null,TAB="a",OPEN={},INIT=false,SOONALL=false,STAT="Synchronisation désactivée";
+var KEY="oscp26c",DESC="suivi-oscp-2026",OSTART="2026-11-23",START="2027-01-01",S={},T="",G="",busy=false,timer=null,rt=null,TAB="a",OPEN={},INIT=false,SOONALL=false,STAT="Synchronisation désactivée";
 try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}
 try{T=localStorage.getItem(KEY+"t")||"";G=localStorage.getItem(KEY+"g")||""}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function on(id){return !!(S[id]&&S[id].v)}
 function setv(id,v){S[id]={v:v?1:0,t:Date.now()};save();later()}
-function exam(){return on("cfg:exam")}
+function exam(){return false}
 var PK={mach:1,oscp:1};
 function paused(it){return exam()&&PK[it.k]===1&&!it.g}
 
@@ -119,7 +119,7 @@ function hid(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))
 
 /* ---------- documents ---------- */
 var DOC={
- R:{n:"Roadmap 2026–2028",u:"https://claude.ai/artifact/1amQteeS1u5Rb2E8d6etK6",d:"BTS, OSCP et ESNA. Les parties Python, C et Pi ne sont plus à jour."}
+ R:{n:"Roadmap 2026–2028",u:"https://claude.ai/artifact/1amQteeS1u5Rb2E8d6etK6",d:"Plan OSCP. Les parties Python, C et Pi ne sont plus à jour."}
 };
 var U={
  kubii:"https://www.kubii.com/fr/kits-nano-ordinateurs/4122-1865-kit-starter-raspberry-pi-5-3272496323568.html#/ram-4_gb",
@@ -128,25 +128,34 @@ var U={
  insa:"https://www.insa-centrevaldeloire.fr/sites/default/files/documents/2026/INSA_FICHE-FORMATION-STI_CMJN_V2.pdf"
 };
 var PH=[
- {n:"Phase 1",t:"Phase 1 · nov. 2026 – juin 2027",s:"THM et machines du week-end"},
- {n:"Phase 2",t:"Phase 2 · juillet – août 2027",s:"Machines HTB (la liste est dans Jalons)"},
- {n:"Phase 3",t:"Phase 3 · sept. 2027 – juin 2028",s:"BTS 2e année, OffSec, candidatures"},
- {n:"Phase 4",t:"Phase 4 · été 2028",s:"Examen OSCP, rentrée"}
+ {n:"Parcours THM",t:"Parcours THM · janvier – mai 2027",s:"Une room par jour, tous les jours"}
 ];
-function phOf(k){return k<"2027-07-01"?1:k<"2027-09-01"?2:k<"2028-07-01"?3:4}
+function phOf(k){return 1}
 
 /* ---------- THM ---------- */
-var H={"2026-12-25":1,"2027-01-01":1,"2027-03-29":1,"2027-05-06":1,"2027-05-17":1};
+var H={"2026-12-25":1,"2027-01-01":1,"2027-03-29":1,"2027-05-06":1,"2027-05-17":1,"2027-07-14":1};
 var R0=["Exploitation and Weaponisation","Shells & Listeners Fundamentals","Shell Payload Generation & Delivery","Host-Server Configuration Reviews","Linux Privilege Escalation: Enumeration","Linux Privilege Escalation: Basics","Linux Privilege Escalation: Automation","Windows Privilege Escalation","Jump","Windows Jump","Active Directory Basics","Intro to AD Authentication","Intro to AD Breaching","AD: Basic Enumeration","AD: Authenticated Enumeration","Intro to Credential Harvesting","Intro to AD Lateral Movement","Proxy","Forward","Wireless Security","Mobile Application Security","Cloud Security Fundamentals","LLM Pentesting","The Blue Team Perspective","DevSecOps Basics","Python: Simple Demo","Python: Core Concepts","Python: Building Scripts","Python: Pentesting Scripts","Threat Modeling for Pentesters","Planning and Scoping","Writing Pentest Reports","Re-Testing","Machine : Domino","Machine : Silent Monitor","Machine : Dead Drop","Machine : Operation Promotion","Machine : Operation Coldstart","Machine : Net Sec Challenge","Machine : Interceptor"];
 var R1=["Tutorial","Machine : Vulnversity","Machine : Blue","Machine : Kenobi","Machine : Steel Mountain","Machine : Alfred","Machine : HackPark","Machine : Game Zone","Machine : Skynet","Machine : Daily Bugle","Machine : Overpass 2 - Hacked","Machine : Relevant","Machine : Internal","Brainstorm (buffer overflow, facultatif)","Gatekeeper (buffer overflow, facultatif)","Brainpan 1 (buffer overflow, facultatif)","Active Directory Basics","Breaching Active Directory","Enumerating Active Directory","Lateral Movement and Pivoting","Exploiting Active Directory","Persisting Active Directory","Credentials Harvesting","Hacking with PowerShell","Machine : Corp","Machine : Mr Robot CTF","Machine : Retro"];
 var R2=["Breaking Crypto the Simple Way","Length Extension Attacks","Attacking ECB Oracles","Padding Oracles","Insecure Randomness","Custom Tooling Using Python","Custom Tooling using Burp","Tooling via Browser Automation","Machine : CAPTCHApocalypse","Chaining Vulnerabilities","Machine : Extract","Machine : Voyage","Machine : Sequence","WAF: Introduction","WAF: Exploitation Techniques","Machine : Padelify","Machine : Farewell","Input Manipulation & Prompt Injection","LLM Output Handling and Privacy Risks","Data Integrity & Model Poisoning","Machine : Juicy","Machine : BankGPT","Machine : HealthGPT"];
 var R3=["Red Team Fundamentals","Red Team Engagements","Red Team Threat Intel","Red Team OPSEC","Intro to C2","Red Team Recon","Weaponization","Password Attacks","Phishing","The Lay of the Land","Enumeration","Windows Privilege Escalation","Windows Local Persistence","Lateral Movement and Pivoting","Data Exfiltration","Windows Internals","Introduction to Windows API","Abusing Windows Internals","Introduction to Antivirus","AV Evasion: Shellcode","Obfuscation Principles","Signature Evasion","Bypassing UAC","Runtime Detection Evasion","Evading Logging and Monitoring","Living Off the Land","Network Security Solutions","Firewalls","Sandbox Evasion"];
 var P=[["THM Junior Penetration Tester",R0],["THM Offensive Pentesting",R1],["THM Web Application Red Teaming",R2],["",null,23],["THM Red Teaming",R3]];
 var MM=["Year of the Owl","Year of the Pig","Ice","Flatline","VulnNet: Active","VulnNet: Internal","Attacktive Directory","Road"];
-var SAT=[
- ["samedi · guidée, notes à chaque étape",["Ignite","Simple CTF","LazyAdmin","Wgel CTF","Pickle Rick","Anthem"]],
- ["samedi · seul d’abord, indice à 2 h, walkthrough à 4 h",["Blaster","tomghost","Blueprint","Thompson","Library","Anonforce","Cyborg","ColddBox: Easy","All in One","Archangel","Team","VulnNet: Node"]],
- ["samedi · sans aide, avec rapport",["Year of the Dog","Undiscovered","Mnemonic","Jeff","Anonymous Playground","Oh My WebServer"]]
+var RTM=[
+ ["Anthem","Windows · guidée, notes à chaque étape"],
+ ["Blueprint","Windows · seul d’abord, indice à 2 h"],
+ ["Blaster","Windows · seul d’abord, indice à 2 h"],
+ ["Soupedecode 01","Active Directory"],
+ ["VulnNet: Roasted","Active Directory · Kerberoasting"],
+ ["Raz0rBlack","Active Directory · moyen"],
+ ["Hack Smarter Security","Windows · moyen"],
+ ["Lookback","Windows · moyen"],
+ ["Enterprise","Active Directory · difficile"],
+ ["Ra","Active Directory · difficile"],
+ ["Ra 2","Active Directory · difficile"],
+ ["Reset","Active Directory"],
+ ["Throwback","Réseau Active Directory · plusieurs sessions"],
+ ["Wreath","Réseau, pivoting · plusieurs sessions"],
+ ["Holo","Réseau Active Directory et web · plusieurs sessions"]
 ];
 
 /* ---------- registre des tâches ---------- */
@@ -159,121 +168,37 @@ function byO(a,b){return a.o-b.o}
 
 /* rooms THM : 1 par jour ouvré (identifiants = dates, comme avant) */
 (function(){
- var d=D(START),p=0,n=0,k,w,ph,tot,t,s,it;
+ var d=D(OSTART),p=0,n=0,k,w,ph,tot,t,s,it,nd=START,sd0=addk(START,2),j=0;
+ function nw(){var r=nd;nd=addk(nd,1);return r}
  while(p<P.length){
   k=iso(d);w=d.getUTCDay();
   if(w>0&&w<6&&!H[k]){
    n++;ph=P[p];tot=ph[1]?ph[1].length:ph[2];
    if(ph[1]){t=ph[1][n-1];s=ph[0]+" · "+n+" sur "+tot}
    else{t="Machine THM sans aide : "+MM[Math.floor((n-1)/3)];s="jour "+n+" sur "+tot+" · rapport à la fin"}
-   it={id:k,k:"thm",o:0,t:t,s:s,d:k};reg(it);SEQ.push(it);SQD[k]=it;
+   it={id:k,k:"thm",o:0,t:t,s:s,d:nw()};reg(it);SEQ.push(it);SQD[it.d]=it;
    if(!PS[p])PS[p]={n:ph[0]||"Machines THM sans aide",a:[]};
    PS[p].a.push(it);
    if(n==tot){p++;n=0}
   }
   d.setUTCDate(d.getUTCDate()+1);
  }
- /* machines du samedi */
- var sd=D("2026-11-28"),cnt=[0,0,0],sk,b,nm;
- for(;iso(sd)<="2027-06-12";sd.setUTCDate(sd.getUTCDate()+7)){
-  sk=iso(sd);
-  if(sk<="2027-01-02")b=0;else if(sk<="2027-03-27")b=1;else if(sk<="2027-05-01")continue;else b=2;
-  nm=SAT[b][1][cnt[b]++];
-  it={id:"s"+sk,k:"mach",o:3,t:"Machine THM : "+nm,s:SAT[b][0],d:sk};reg(it);MAC.push(it);MCD[sk]=it;
- }
- PS.push({n:"Machines THM du samedi",a:MAC});
-})();
-
-/* révision de la semaine (phase 1) */
-(function(){
- var dd,k,w;
- for(dd=D(START);iso(dd)<="2027-06-20";dd.setUTCDate(dd.getUTCDate()+1)){
-  k=iso(dd);w=dd.getUTCDay();
-  if(w==6)aD(k,{id:"rv"+k,k:"j",o:5,t:"Révision de la semaine",s:"Relis tes notes de la semaine."});
- }
-})();
-
-/* objectifs de la semaine : fin de phase 1, phase 2 et phase 3 */
-(function(){
- var m,i,ps;
- aW("2027-06-21",{id:"wk2027-06-21.pz",k:"j",o:10,t:"Pause : une semaine sans étude",s:"Pas de THM : repos complet."});
- aW("2027-06-28",{id:"wk2027-06-28.rv",k:"j",o:10,t:"Révision de tes notes",s:"Relis tes notes THM avant de passer à HTB."});
- aW("2027-08-23",{id:"wk2027-08-23.pz",k:"j",o:10,t:"Pause : une semaine complète sans écran d’étude",s:"Avant la rentrée de septembre."});
- for(m="2027-09-06";m<="2028-04-24";m=addk(m,7)){
-  ps=m<"2028-02-01"?"PEN-200 : cours, exercices et labs":"Proving Grounds Practice";
-  for(i=1;i<=4;i++)aW(m,{id:"wk"+m+".o"+i,k:"oscp",o:9+i,t:"OSCP · séance "+i+" sur 4",s:ps+" (1 h à 1 h 30)"});
-  aW(m,{id:"wk"+m+".ol",k:"oscp",o:14,t:"OSCP · séance longue du week-end",s:ps});
- }
+ /* machines red team du dimanche */
+ RTM.forEach(function(x,i){
+  var nk=addk(sd0,7*i),m={id:"rt"+(i+1),k:"mach",o:3,t:"Machine THM : "+x[0],s:x[1],d:nk};
+  reg(m);MAC.push(m);MCD[nk]=m;
+ });
+ PS.push({n:"Machines THM red team du dimanche",a:MAC});
 })();
 
 /* tâches du mois */
 (function(){
  var m;
- for(m="2026-12";m<="2028-08";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
+ for(m="2027-01";m<="2027-08";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
 })();
 
-/* ---------- jalons, matériel, décisions ---------- */
-var HL=["Networked","Jarvis","SwagShop","Postman","Traverxec","Mango","SolidState","Busqueda","Sau","Keeper"];
-var HW=["Bastion","Bounty","Jerry","Remote","Escape","Support","Intelligence","Jeeves","Manager"];
-var HA=["Active","Forest","Sauna","Return","Cascade","Flight","Puppy","TombWatcher"];
-var PW=["Algernon","Access","Authby","Heist","Internal","Resourced","Squid","Shenzi","Nickel","Slort","MedJed","DVR4","Jacko","Kevin","Symbolic"];
-var PA=["Nagoya","Osaka","Vault","Hutch","Nara"];
-var PL=["Twiggy","Exfiltrated","Blackgate","Cockpit","Codo","Extplorer","ClamAV","Pelican","Clue","Zipper"];
-var GR=[
-{ph:1,t:"Portfolio",doc:"R",k:"j",i:[
- {t:"Dépôt GitHub pour tes write-ups",s:"Une page par machine THM ou HTB : ce sont tes preuves pour l’oral de l’ESNA et pour l’alternance. Vérifie d’abord les règles de THM et de HTB sur la publication des write-ups.",due:"2026-12-31"}
-]},
-{ph:2,t:"HTB · Linux (juillet et août 2027)",doc:"R",k:"mach",htb:1,s:"Une machine par jour au maximum. Note la technique d’accès, l’élévation de privilèges et ce qui t’a bloqué. Indice après 2 h, walkthrough après 4 h.",i:HL},
-{ph:2,t:"HTB · Windows",doc:"R",k:"mach",htb:1,i:HW},
-{ph:2,t:"HTB · Active Directory",doc:"R",k:"mach",htb:1,i:HA},
-{ph:2,t:"Fin août 2027",doc:"R",k:"j",i:[
- {t:"Contrôle : je roote seul une machine facile ou intermédiaire en 3 à 4 h",due:"2027-08-22"},
- {t:"Bilan : liste les types de machines ratés",s:"Cette liste guidera ta préparation OffSec.",due:"2027-08-22"}
-]},
-{ph:3,t:"OffSec · de septembre 2027 à janvier 2028",doc:"R",k:"oscp",i:[
- {t:"Achat de Learn One",s:"Début septembre, pour que l’abonnement d’un an couvre aussi juillet et août 2028.",due:"2027-09-03"},
- {t:"Lab Active Directory en VM sur ton PC",s:"C’est la lacune principale de l’OSCP."},
- {t:"Cours PEN-200 et tous les exercices"},
- {t:"Challenge labs PEN-200"}
-]},
-{ph:3,t:"Proving Grounds · Windows (février à avril 2028)",doc:"R",k:"mach",i:PW},
-{ph:3,t:"Proving Grounds · Active Directory",doc:"R",k:"mach",i:PA},
-{ph:3,t:"Proving Grounds · Linux",doc:"R",k:"mach",i:PL},
-{ph:3,t:"Proving Grounds · compléter",doc:"R",k:"mach",i:[
- {t:"10 machines de plus (liste TJ Null) · lot 1"},
- {t:"10 machines de plus (liste TJ Null) · lot 2"},
- {t:"Contrôle d’avril : j’enchaîne des machines intermédiaires seul",k:"j"}
-]},
-{ph:3,t:"Mai – juin 2028 · épreuves du BTS",doc:"R",k:"j",s:"Le BTS passe avant tout : l’OSCP est en pause quelques semaines avant les épreuves.",i:[
- {t:"Pause OSCP posée dans ton agenda",s:"Demande les dates des épreuves à ton centre CNED."},
- {t:"Épreuves du BTS passées"},
- {t:"Reprise de l’OSCP après les épreuves"}
-]},
-{ph:4,t:"Fin juin et début juillet 2028",doc:"R",k:"oscp",i:[
- {t:"Une semaine de repos après les épreuves",k:"j"},
- {t:"Relire tes notes de techniques"},
- {t:"Modèle de rapport prêt",s:"Le rapport fait partie de l’épreuve."},
- {t:"Simulation de 24 h avec rapport n° 1",s:"Sur des machines pas encore faites."},
- {t:"Simulation de 24 h avec rapport n° 2"},
- {t:"Simulation de 24 h avec rapport n° 3"},
- {t:"Contrôle : 80 points ou plus dans 2 simulations sur 3",s:"Sinon, repousse la 1re tentative : vérifie d’abord la fin de ton abonnement et le délai entre deux tentatives."}
-]},
-{ph:4,t:"Examen et rentrée",doc:"R",k:"oscp",i:[
- {t:"Première tentative (juillet 2028)"},
- {t:"Deuxième tentative, seulement si besoin (août 2028)"},
- {t:"Rentrée au Cnam avec l’ESNA (septembre 2028)",s:"Si tu es admis. Sinon, passe aux écoles de secours.",k:"j"}
-]},
-{ph:0,t:"À décider et vérifier",doc:"R",k:"j",i:[
- {t:"Écrire à l’ESNA",s:"Dates des tests et de l’oral ; voie d’admission pour un BTS passé au CNED ; date limite pour signer un contrat d’alternance ; aide de l’école pour trouver une entreprise ; comment ils regardent les absences et le comportement pour un BTS à distance.",due:"2026-12-15"},
- {t:"Faire confirmer le diplôme d’ingénieur (CTI)",s:"La page du Cnam ne précise pas s’il est reconnu comme tel.",u:U.cnam},
- {t:"Prépa ATS ou entrée directe ?",s:"L’Étudiant recommande un an de prépa ATS après un BTS ; avec la prépa, l’entrée en école se décale à septembre 2029. À décider avant la fin 2027.",due:"2027-12-31",u:U.etu},
- {t:"Garder 2 ou 3 écoles de secours en cybersécurité",s:"Voie d’admission après un BTS, épreuves (maths, anglais, entretien) et dates de candidature : tout est à chercher sur le site de chaque école."},
- {t:"Piste INSA Centre Val de Loire (Bourges)",s:"Cursus Sécurité informatique – Cybersécurité, labellisé SecNumEdu par l’ANSSI. Le BTS SIO-SISR y est réservé au statut d’apprenti. Vérifie les dates de candidature sur leur site.",u:U.insa},
- {t:"Demander au CNED les dates des épreuves du BTS 2028",s:"Pour poser la pause OSCP quelques semaines avant."},
- {t:"OffSec : vérifier l’offre avant l’achat",s:"Durée d’un an, 2 tentatives d’examen et prix. Vérifie aussi jusqu’à quand les tentatives restent valables et le délai entre deux tentatives.",due:"2027-09-01"},
- {t:"Décider de la date de la 1re tentative OSCP",s:"Juillet 2028 par défaut. Si l’ESNA te demande un contrat d’alternance avant juillet 2028, avance-la à mars–avril 2028.",due:"2027-10-31"}
-]}
-];
+/* ---------- jalons ---------- */
+var GR=[];
 GR.forEach(function(g){
  g.i=g.i.map(function(x){return typeof x==="string"?{t:x}:x});
  g.i.forEach(function(it){
@@ -286,10 +211,9 @@ GR.forEach(function(g){
 var HT=[];
 GR.forEach(function(g){if(g.htb)g.i.forEach(function(it){HT.push(it)})});
 var RULES=[
- "Le BTS d’abord : en période d’examens, mets en pause les machines du week-end et l’OSCP, puis allège le THM.",
- "Une seule ressource à la fois : on termine avant d’en ouvrir une autre.",
+ "Une room par jour, du lundi au dimanche, dans l’ordre des parcours.",
  "Aucune room ni machine refaite deux fois.",
- "Un jour de repos par semaine et un sommeil régulier.",
+ "Un sommeil régulier.",
  "Bilan mensuel de 10 minutes : ce que j’ai terminé, retenu, décalé.",
  "Du retard ? On décale le planning, on ne cumule pas.",
  "Machines : indice après 2 h, walkthrough après 4 h, et tu notes ce qui t’a bloqué."
@@ -316,7 +240,7 @@ function weekItems(m){
 function wcount(list){var n=0,t=0;list.forEach(function(x){if(paused(x.it))return;t++;if(on(x.it.id))n++});return[n,t]}
 function cntOn(a){var n=0,i;for(i=0;i<a.length;i++)if(on(a[i].id))n++;return n}
 function nextU(a){var i;for(i=0;i<a.length;i++)if(!on(a[i].id))return a[i];return null}
-function work(k){var w=D(k).getUTCDay();return w>0&&w<6&&!H[k]}
+function work(k){return true}
 function tickedToday(k){var n=0,i,s;for(i=0;i<SEQ.length;i++){s=S[SEQ[i].id];if(s&&s.v&&lkey(s.t)==k)n++}return n}
 function proj(k){
  var rem=SEQ.length-cntOn(SEQ),d,first,used,av,g=0;
@@ -381,12 +305,8 @@ function todayView(){
  var k=todayK(),v=el("div"),pre=k<START,wd=D(k).getUTCDay(),ph=phOf(pre?START:k),c,i,its=[],pz=0,nx,mx,dn=Math.round((D(START)-D(k))/864e5),done,lg,bw,bt,wi,mi,soon,lim,n,sq,hx;
  head(pre?(dn==1?"Départ demain":"Départ dans "+dn+" jours"):"Aujourd’hui",cap(longd(k))+" · "+PH[ph-1].n);
 
- if(exam()){
-  c=card("Période d’examens du BTS",null,"Les machines du week-end et l’OSCP sont en pause. Allège le THM si besoin : le BTS ne passe jamais après.");
-  bw=el("div","bw");bt=el("button","","Désactiver");bt.type="button";bt.onclick=function(){setv("cfg:exam",false);render()};bw.appendChild(bt);c.ls.appendChild(bw);v.appendChild(c);
- }
  if(pre){
-  c=card("Ton plan commence le lundi 23 novembre",null,"Première room : "+SEQ[0].t+" ("+SEQ[0].s+"). D’ici là, regarde « À faire bientôt » plus bas.");
+  c=card("Ton plan commence le vendredi 1er janvier",null,"Première room : "+SEQ[0].t+" ("+SEQ[0].s+").");
   v.appendChild(c);
  }
  /* THM : prochaine room non faite (aussi après la date de fin prévue, tant qu’il en reste) */
@@ -401,20 +321,11 @@ function todayView(){
   bw=el("div","pg");
   bw.appendChild((function(){var b=el("div","bar"),f=el("i");f.style.width=(100*done/SEQ.length)+"%";b.appendChild(f);return b})());
   bw.appendChild(el("small","",lg.t));
-  if(exam())bw.appendChild(el("small","","Examens : allège si besoin."));
   c.ls.appendChild(bw);
   v.appendChild(c);
  }
- /* HTB : prochaine machine de la liste (juillet et août 2027) */
- if(k>="2027-07-01"&&k<="2027-08-22"&&work(k)){
-  hx=nextU(HT);
-  if(hx){
-   c=card("HTB · prochaine machine",cntOn(HT)+" / "+HT.length,"Une machine par jour au maximum. Note la technique d’accès, l’élévation de privilèges et ce qui t’a bloqué.");
-   c.ls.appendChild(row(hx,{meta:hx.g.t}));v.appendChild(c);
-  }
- }
  /* aujourd'hui */
- if(MCD[k]||(wd==6&&k>MAC[MAC.length-1].d&&nextU(MAC))){mx=nextU(MAC);if(mx&&paused(mx))pz++;else if(mx)its.push([mx,{meta:mx.d==k?"":("Prévue le "+lab(mx.d)+(mx.d<k?" · en retard":" · en avance")),late:mx.d<k}])}
+ if(MCD[k]||(wd==0&&k>MAC[MAC.length-1].d&&nextU(MAC))){mx=nextU(MAC);if(mx&&paused(mx))pz++;else if(mx)its.push([mx,{meta:mx.d==k?"":("Prévue le "+lab(mx.d)+(mx.d<k?" · en retard":" · en avance")),late:mx.d<k}])}
  (DAY[k]||[]).slice().sort(byO).forEach(function(it){if(paused(it))pz++;else its.push([it,{}])});
  if(its.length){
   n=0;its.forEach(function(x){if(on(x[0].id))n++});
@@ -423,8 +334,6 @@ function todayView(){
   v.appendChild(c);
  }
  if(pz){c=card("En pause (examens)",null,pz+(pz>1?" séances sont":" séance est")+" en pause aujourd’hui (examens).");v.appendChild(c)}
- if(!pre&&!sq&&wd==0){c=card("Dimanche",null,"Repos.");v.appendChild(c)}
- else if(!pre&&H[k]){c=card("Jour férié",null,"Pas de room aujourd’hui.");v.appendChild(c)}
  /* cette semaine */
  wi=(WK[mon(k)]||[]).slice().sort(byO).filter(function(it){return !paused(it)});
  if(wi.length){
@@ -450,8 +359,6 @@ function todayView(){
   v.appendChild(c);
  }
  if(!v.childNodes.length){c=card("Rien de prévu aujourd’hui",null,"Regarde l’onglet Semaines ou Jalons pour la suite.");v.appendChild(c)}
- var ft=el("p","ft"),a1=el("a","","↗ "+DOC.R.n);
- a1.href=DOC.R.u;a1.target="_blank";a1.rel="noopener";ft.appendChild(a1);v.appendChild(ft);
  if(!T){v.appendChild(el("p","ft","Pour retrouver tes cases sur l’autre appareil, active la synchronisation dans l’onglet Plus."))}
  return v;
 }
@@ -510,29 +417,12 @@ function milesView(){
   c.ls.appendChild(bw);
  });
  v.appendChild(c);
- for(p=1;p<=4;p++){
-  v.appendChild(el("h2","ph",PH[p-1].t));v.appendChild(el("p","ph",PH[p-1].s));
-  GR.forEach(function(g){if(g.ph==p)v.appendChild(groupCard(g))});
- }
  return v;
 }
 
 function plusView(){
  head("Plus","Documents, règles et réglages");
  var v=el("div"),c,l,cb,bw,k,ol,det,i,a,f,inp,btn,st;
- c=card("Tes documents",null);
- ["R"].forEach(function(key){
-  a=el("a","dc");a.href=DOC[key].u;a.target="_blank";a.rel="noopener";
-  a.appendChild(el("b","",DOC[key].n+" ↗"));a.appendChild(el("small","",DOC[key].d));
-  c.ls.appendChild(a);
- });
- v.appendChild(c);
- c=card("Mode examens",null);
- l=el("label","r k-j");cb=document.createElement("input");cb.type="checkbox";cb.checked=exam();
- cb.onchange=function(){setv("cfg:exam",cb.checked);render()};
- bw=el("div");bw.appendChild(el("b","","Période d’examens du BTS"));
- bw.appendChild(el("small","","Met en pause les machines du samedi et l’OSCP. Les rooms THM restent, allégées si besoin."));
- l.appendChild(cb);l.appendChild(bw);c.ls.appendChild(l);v.appendChild(c);
  GR.forEach(function(g){if(g.ph==0)v.appendChild(groupCard(g))});
  c=card("Règles d’or",null);
  ol=el("ul","rl");RULES.forEach(function(x){ol.appendChild(el("li","",x))});c.ls.appendChild(ol);v.appendChild(c);
@@ -547,7 +437,7 @@ function plusView(){
  btn.onclick=function(){f.hidden=!f.hidden;if(!f.hidden)inp.focus()};
  f.appendChild(inp);f.appendChild(sv);c.ls.appendChild(f);
  v.appendChild(c);
- v.appendChild(el("p","ft","Version du 23 novembre 2026 · sans Python, C ni Pi"));
+ v.appendChild(el("p","ft","Version du 29 décembre 2026 · parcours et machines THM"));
  return v;
 }
 
