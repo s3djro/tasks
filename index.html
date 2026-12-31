@@ -47,7 +47,7 @@ input:checked+div{opacity:.5}
 input:checked+div b{text-decoration:line-through}
 label.pz{opacity:.45}
 a.lk{display:inline-block;margin-top:3px;font-size:.82rem;color:var(--ac);text-decoration:none}
-.k-thm{--kc:var(--c-thm)}.k-mach{--kc:var(--c-mach)}.k-code{--kc:var(--c-code)}.k-pi{--kc:var(--c-pi)}
+.k-thm{--kc:var(--c-thm)}.k-mach{--kc:var(--c-mach)}.k-code{--kc:var(--c-code)}.k-pi{--kc:var(--c-pi)}.k-go{--kc:var(--c-maths)}
 .k-misc{--kc:var(--c-misc)}.k-oscp{--kc:var(--c-oscp)}.k-asm{--kc:var(--c-asm)}.k-j{--kc:var(--c-j)}
 .bar{height:8px;background:var(--bd);border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .25s}
@@ -285,6 +285,26 @@ var PYC=[],YCD={};
  PS.push({n:"Cours Python",a:PYC});
 })();
 
+/* cours Go (artifact séparé) : 63 jours d’1 h, du 1er avril au 2 juin, hors des 3 h de labs */
+var GOU="https://claude.ai/artifact/UQtgZqRsNVPs5jgK1Uc1wP",GO0="2027-04-01";
+var GOT=["La grande image","Des boîtes et des types","Construire des phrases","Lire ce que l’on tape","Premier choix","Plusieurs chemins","Révision de la semaine 1",
+ "Compter avec for","Tant que…","Tourner jusqu’à stop","Lettre par lettre","Les slices","Découper un texte","Révision de la semaine 2",
+ "Les maps","Compter avec une map","Ma première fonction","Rendre plusieurs valeurs","Des fonctions partout","Le compteur de mots","Bilan des bases",
+ "Go chez toi","Les erreurs sont des valeurs","Créer ses erreurs","Lire un fichier","Écrire un fichier","Projet : le compteur de mots","Révision de la semaine 4",
+ "Ma première struct","Les pointeurs","Les méthodes","Des fiches dans un slice","La prise électrique","Une erreur bien à toi","Les deux tuyaux",
+ "Projet : un carnet qui se souvient","La ligne de commande","Échouer proprement, livrer son outil","Lancer un autre programme","Projet : un vrai outil","Tout est octet","Révision de la semaine 6",
+ "L’hexadécimal","Des nombres en octets","Lire un paquet IP","Tout en même temps","Partager sans casser","Le tapis roulant","L’équipe d’ouvriers",
+ "Ne pas attendre sans fin","Le premier appel","Un client solide","Ton scanner","Le serveur","Protocole et relais","Projet : le chat à plusieurs",
+ "Demander une page, lire du JSON","Un client sur mesure","Ton serveur web","Mission, étape 1","Mission, étape 2","Mission, étape 3","L’annuaire chez toi, puis le livre"];
+var GOC=[],GCD={};
+(function(){
+ GOT.forEach(function(t,i){
+  var it={id:"go"+(i+1),k:"go",o:4,x:100+i,t:"Go · jour "+(i+1)+" : "+t,s:"1 h : 15 min de lecture, 40 min de pratique, 5 min de notes · semaine "+(Math.floor(i/7)+1),n:1,ps:[addk(GO0,i)],u:GOU+"#jour-"+(i+1)};
+  reg(it);GOC.push(it);
+ });
+ PS.push({n:"Cours Go",a:GOC});
+})();
+
 /* ---------- jalons ---------- */
 var GR=[];
 GR.forEach(function(g){
@@ -301,7 +321,7 @@ GR.forEach(function(g){if(g.htb)g.i.forEach(function(it){HT.push(it)})});
 var RULES=[
  "Du lundi au vendredi : une room par jour, dans l’ordre des parcours.",
  "Samedi et dimanche : les CTF red team, dans l’ordre de la liste. Une fois les parcours finis : tous les jours.",
- "Cours Python : 1 h par jour, hors des 3 h de labs, jusqu’au jour 63.",
+ "Cours Python (1er janvier – 4 mars), puis cours Go (1er avril – 2 juin) : 1 h par jour, hors des 3 h de labs.",
  "Lecture : la ligne du jour, hors des 3 h de labs. Sur Kindle, vise le pourcentage indiqué.",
  "Après le Capstone : les Pro Labs HTB, Zephyr, Offshore, RastaLabs puis Shinra, sans lire de solution.",
  "Aucune room ni aucun CTF refait deux fois.",
@@ -342,8 +362,9 @@ function place(list,k,ok,min){
 }
 function plan(){
  var k=todayK(),set={},x;
- [SQD,MCD,PCD,YCD].forEach(function(o){for(x in o)delete o[x]});
+ [SQD,MCD,PCD,YCD,GCD].forEach(function(o){for(x in o)delete o[x]});
  place(PYC,k,function(){return true});
+ place(GOC,k,function(){return true},addk(GO0,-1));
  place(SEQ,k,work);
  FIN="";SEQ.forEach(function(it){if(it.e>FIN)FIN=it.e});
  place(MAC,k,function(c){return !work(c)||c>FIN});
@@ -354,9 +375,9 @@ function plan(){
  });
  CFIN="";MAC.forEach(function(it){if(it.e>CFIN)CFIN=it.e});
  place(PRO,k,function(){return true},CFIN);
- [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
+ [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD],[GOC,GCD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
  WEEKS.length=0;
- [DAY,SQD,MCD,PCD,YCD].forEach(function(o){for(x in o)set[mon(x)]=1});
+ [DAY,SQD,MCD,PCD,YCD,GCD].forEach(function(o){for(x in o)set[mon(x)]=1});
  for(x in WK)set[x]=1;
  for(x in set)WEEKS.push(x);
  WEEKS.sort();
@@ -367,7 +388,7 @@ function weekItems(m){
  (WK[m]||[]).slice().sort(byO).forEach(function(it){out.push({it:it,pre:""})});
  for(i=0;i<7;i++){
   k=addk(m,i);
-  a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[]).sort(byO);
+  a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[],GCD[k]||[]).sort(byO);
   a.forEach(function(it){
    if(i>0&&has(it,addk(k,-1)))return;
    var j=i;while(j<6&&has(it,addk(m,j+1)))j++;
@@ -477,6 +498,12 @@ function todayView(){
  /* cours Python : le prochain jour non fait, tous les jours */
  if(!pre&&(mx=nextU(PYC))){
   c=card("Cours Python · 1 h",cntOn(PYC)+" / "+PYC.length);
+  c.ls.appendChild(row(mx,{meta:mx.d==k?"Prévu aujourd’hui":mx.d<k?"Prévu le "+lab(mx.d)+" · en retard":"Prévu le "+lab(mx.d)+" · fais-le aujourd’hui pour avancer le calendrier",late:mx.d<k}));
+  v.appendChild(c);
+ }
+ /* cours Go : à partir du 1er avril */
+ if(!pre&&k>=GO0&&(mx=nextU(GOC))){
+  c=card("Cours Go · 1 h",cntOn(GOC)+" / "+GOC.length);
   c.ls.appendChild(row(mx,{meta:mx.d==k?"Prévu aujourd’hui":mx.d<k?"Prévu le "+lab(mx.d)+" · en retard":"Prévu le "+lab(mx.d)+" · fais-le aujourd’hui pour avancer le calendrier",late:mx.d<k}));
   v.appendChild(c);
  }
@@ -675,7 +702,7 @@ function sync(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();sync()}});
 window.addEventListener("online",sync);
-window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,render:render,proj:proj,weekItems:weekItems,go:go};
+window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,render:render,proj:proj,weekItems:weekItems,go:go};
 render();sync();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
