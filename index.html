@@ -279,7 +279,7 @@ var PYT=["La grande image","Variables et calculs","Construire des phrases","Lire
 var PYC=[],YCD={};
 (function(){
  PYT.forEach(function(t,i){
-  var it={id:"py"+(i+1),k:"pi",o:4,x:i,t:"Python · jour "+(i+1)+" : "+t,s:"1 h : 15 min de lecture, 40 min de pratique, 5 min de notes · semaine "+(Math.floor(i/7)+1),n:1,ps:[addk(START,i)],u:PYU+"#jour-"+(i+1)};
+  var it={id:"py"+(i+1),k:"pi",o:4,x:i,t:"Python · jour "+(i+1)+" : "+t,s:"1 h : 15 min de lecture, 40 min de pratique, 5 min de notes · semaine "+(Math.floor(i/7)+1),n:1,ps:[addk(START,i)]};
   reg(it);PYC.push(it);
  });
  PS.push({n:"Cours Python",a:PYC});
@@ -299,7 +299,7 @@ var GOT=["La grande image","Des boîtes et des types","Construire des phrases","
 var GOC=[],GCD={};
 (function(){
  GOT.forEach(function(t,i){
-  var it={id:"go"+(i+1),k:"go",o:4,x:100+i,t:"Go · jour "+(i+1)+" : "+t,s:"1 h : 15 min de lecture, 40 min de pratique, 5 min de notes · semaine "+(Math.floor(i/7)+1),n:1,ps:[addk(GO0,i)],u:GOU+"#jour-"+(i+1)};
+  var it={id:"go"+(i+1),k:"go",o:4,x:100+i,t:"Go · jour "+(i+1)+" : "+t,s:"1 h : 15 min de lecture, 40 min de pratique, 5 min de notes · semaine "+(Math.floor(i/7)+1),n:1,ps:[addk(GO0,i)]};
   reg(it);GOC.push(it);
  });
  PS.push({n:"Cours Go",a:GOC});
