@@ -247,22 +247,42 @@ function byO(a,b){return a.o-b.o||(a.x||0)-(b.x||0)}
 (function(){
  var L=[
   {t:"Bourbon · Cybersécurité offensive",p:261,pd:5,from:"2027-01-01",note:"concepts, à relier à THM · pendant le cours Python"},
-  {t:"Black Hat Python",p:216,pd:8,from:"2027-03-05",note:"tape le code en lisant · après le cours Python"},
-  {t:"Black Hat Go",p:368,pd:8,from:"2027-06-03",note:"après ton cours Go"},
-  {t:"Red Team Engineering",p:352,pd:8,from:"2027-07-19",note:"pendant Offshore"},
-  {t:"Evasion Engineering",p:256,pd:8,from:"2027-09-01",note:"pendant RastaLabs et Shinra"}
+  {t:"Black Hat Python",ep:1,p:216,pd:8,from:"2027-03-05",note:"tape le code en lisant · après le cours Python"},
+  {t:"Black Hat Go",ep:1,p:368,pd:8,from:"2027-06-03",note:"après ton cours Go"},
+  {t:"Red Team Engineering",ep:1,p:352,pd:8,from:"2027-07-19",note:"pendant Offshore"},
+  {t:"Evasion Engineering",ep:1,p:256,pd:8,from:"2027-09-01",note:"pendant RastaLabs et Shinra"}
  ];
  L.forEach(function(b){
   b.ids=[];var done=0,k=b.from,part=0,a,z,id;
   while(done<b.p){
    part++;a=done+1;z=Math.min(b.p,done+b.pd);
    id="rd"+b.from+"."+part;
-   aD(k,{id:id,k:"code",o:5,t:"Lecture : "+b.t,s:"p. "+a+" à "+z+" · "+(z-a+1)+(z-a+1>1?" pages":" page")+(part==1?" · "+b.note:"")});
+   aD(k,{id:id,k:"code",o:5,t:"Lecture : "+b.t,s:(b.ep?"Kindle : lis jusqu’à "+Math.round(100*z/b.p)+" % (≈ "+(z-a+1)+" pages)":"p. "+a+" à "+z+" · "+(z-a+1)+(z-a+1>1?" pages":" page"))+(part==1?" · "+b.note:"")});
    b.ids.push(id);done=z;k=addk(k,1);
   }
   b.start=b.from;b.end=addk(k,-1);
  });
  LIV=L;
+})();
+
+/* cours Python (artifact séparé) : 63 jours d’1 h, hors des 3 h de labs */
+var PYU="https://claude.ai/artifact/23WMMfft3ZmEsYJZCCnarv";
+var PYT=["La grande image","Variables et calculs","Construire des phrases","Lire ce que l’on tape","Premier choix","Plusieurs chemins","Révision de la semaine 1",
+ "Répéter avec for","Répéter avec while","Tourner jusqu’à stop","Fouiller dans un texte","Les listes","Découper un texte","Révision de la semaine 2",
+ "Le dictionnaire","Compter avec un dictionnaire","Ma première fonction","Des fonctions plus souples","Rendre plusieurs valeurs","Le compteur de mots","Bilan des bases",
+ "Python chez toi","Lire un fichier","Compter les mots d’un fichier","Écrire un fichier","Projet : le compteur de mots","Survivre aux erreurs","Révision de la semaine 4",
+ "Refuser proprement","Ma première classe","Des objets qui agissent","Hériter","Projet : le carnet, le menu","Projet : le carnet, la mémoire","Révision de la semaine 5",
+ "La ligne de commande","Un outil avec son aide","Projet : un vrai outil","Tout est octet","L’hexadécimal","Le hexdump","Projet : la loupe",
+ "Des nombres en octets","Un message à toi","Lire un paquet IP","Le premier appel","Un client solide","Portes et pages web","Révision de la semaine 7",
+ "Le serveur","Un protocole","Projet : le chat, côté serveur","Projet : le chat, côté client","Les threads","Un thread par client","Projet : le chat à plusieurs",
+ "Lancer des commandes","Ce qu’il ne faut jamais faire","Mission, étape 1","Mission, étape 2","Mission, étape 3","L’annuaire chez toi","Ouvrir le livre"];
+var PYC=[],YCD={};
+(function(){
+ PYT.forEach(function(t,i){
+  var it={id:"py"+(i+1),k:"pi",o:4,x:i,t:"Python · jour "+(i+1)+" : "+t,s:"1 h : 15 min de lecture, 40 min de pratique, 5 min de notes · semaine "+(Math.floor(i/7)+1),n:1,ps:[addk(START,i)],u:PYU+"#jour-"+(i+1)};
+  reg(it);PYC.push(it);
+ });
+ PS.push({n:"Cours Python",a:PYC});
 })();
 
 /* ---------- jalons ---------- */
@@ -281,6 +301,8 @@ GR.forEach(function(g){if(g.htb)g.i.forEach(function(it){HT.push(it)})});
 var RULES=[
  "Du lundi au vendredi : une room par jour, dans l’ordre des parcours.",
  "Samedi et dimanche : les CTF red team, dans l’ordre de la liste. Une fois les parcours finis : tous les jours.",
+ "Cours Python : 1 h par jour, hors des 3 h de labs, jusqu’au jour 63.",
+ "Lecture : la ligne du jour, hors des 3 h de labs. Sur Kindle, vise le pourcentage indiqué.",
  "Après le Capstone : les Pro Labs HTB, Zephyr, Offshore, RastaLabs puis Shinra, sans lire de solution.",
  "Aucune room ni aucun CTF refait deux fois.",
  "Un sommeil régulier.",
@@ -320,7 +342,8 @@ function place(list,k,ok,min){
 }
 function plan(){
  var k=todayK(),set={},x;
- [SQD,MCD,PCD].forEach(function(o){for(x in o)delete o[x]});
+ [SQD,MCD,PCD,YCD].forEach(function(o){for(x in o)delete o[x]});
+ place(PYC,k,function(){return true});
  place(SEQ,k,work);
  FIN="";SEQ.forEach(function(it){if(it.e>FIN)FIN=it.e});
  place(MAC,k,function(c){return !work(c)||c>FIN});
@@ -331,9 +354,9 @@ function plan(){
  });
  CFIN="";MAC.forEach(function(it){if(it.e>CFIN)CFIN=it.e});
  place(PRO,k,function(){return true},CFIN);
- [[SEQ,SQD],[MAC,MCD],[PRO,PCD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
+ [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
  WEEKS.length=0;
- [DAY,SQD,MCD,PCD].forEach(function(o){for(x in o)set[mon(x)]=1});
+ [DAY,SQD,MCD,PCD,YCD].forEach(function(o){for(x in o)set[mon(x)]=1});
  for(x in WK)set[x]=1;
  for(x in set)WEEKS.push(x);
  WEEKS.sort();
@@ -344,7 +367,7 @@ function weekItems(m){
  (WK[m]||[]).slice().sort(byO).forEach(function(it){out.push({it:it,pre:""})});
  for(i=0;i<7;i++){
   k=addk(m,i);
-  a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[]).sort(byO);
+  a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[]).sort(byO);
   a.forEach(function(it){
    if(i>0&&has(it,addk(k,-1)))return;
    var j=i;while(j<6&&has(it,addk(m,j+1)))j++;
@@ -426,7 +449,7 @@ function todayView(){
  head(pre?(dn==1?"Départ demain":"Départ dans "+dn+" jours"):"Aujourd’hui",cap(longd(k))+" · "+PH[ph-1].n);
 
  if(pre){
-  c=card("Ton plan commence le vendredi 1er janvier",null,(nx=nextU(SEQ))?"Prochaine room : "+nx.t+" ("+nx.s+").":null);
+  c=card("Ton plan commence le vendredi 1er janvier",null,((nx=nextU(SEQ))?"Prochaine room : "+nx.t+" ("+nx.s+"). ":"")+"Cours Python : jour 1, "+PYT[0]+".");
   v.appendChild(c);
  }
  /* THM : prochaine room non faite (aussi après la date de fin prévue, tant qu’il en reste) */
@@ -449,6 +472,12 @@ function todayView(){
   i=mx.ds.indexOf(k);
   c=card(work(k)?"CTF du jour":"CTF du week-end",cntOn(MAC)+" / "+MAC.length);
   c.ls.appendChild(row(mx,{meta:i>=0?(mx.n>1?"Jour "+(i+1)+" sur "+mx.n:"Prévu aujourd’hui"):mx.e<k?"Prévu le "+lab(mx.e)+" · en retard":mx.d>k?"Prévu le "+lab(mx.d)+(mx.end&&nextU(SEQ)?" · finis d’abord les parcours":" · fais-le aujourd’hui pour avancer le calendrier"):"",late:mx.e<k}));
+  v.appendChild(c);
+ }
+ /* cours Python : le prochain jour non fait, tous les jours */
+ if(!pre&&(mx=nextU(PYC))){
+  c=card("Cours Python · 1 h",cntOn(PYC)+" / "+PYC.length);
+  c.ls.appendChild(row(mx,{meta:mx.d==k?"Prévu aujourd’hui":mx.d<k?"Prévu le "+lab(mx.d)+" · en retard":"Prévu le "+lab(mx.d)+" · fais-le aujourd’hui pour avancer le calendrier",late:mx.d<k}));
   v.appendChild(c);
  }
  /* Pro Labs : quand toutes les rooms et tous les CTF sont faits */
@@ -568,7 +597,7 @@ function milesView(){
   h.appendChild(el("b","",b.t.split(" · ")[0]));h.appendChild(el("span","",n+" / "+b.ids.length+" j"));
   bw.appendChild(h);
   var bar=el("div","bar"),f=el("i");f.style.width=(100*n/b.ids.length)+"%";bar.appendChild(f);bw.appendChild(bar);
-  bw.appendChild(el("small","",b.p+" pages · "+b.pd+"/jour · "+lab(b.start)+" → "+lab(b.end)));
+  bw.appendChild(el("small","",(b.ep?"Kindle · ≈ "+String(Math.round(1000*b.pd/b.p)/10).replace(".",",")+" %/jour":b.p+" pages · "+b.pd+"/jour")+" · "+lab(b.start)+" → "+lab(b.end)));
   c.ls.appendChild(bw);
  });
  v.appendChild(c);
@@ -646,7 +675,7 @@ function sync(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();sync()}});
 window.addEventListener("online",sync);
-window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,render:render,proj:proj,weekItems:weekItems,go:go};
+window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,render:render,proj:proj,weekItems:weekItems,go:go};
 render();sync();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
