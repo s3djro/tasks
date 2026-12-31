@@ -129,7 +129,7 @@ var U={
 };
 var PH=[
  {n:"Parcours THM",t:"Parcours THM · janvier – juin 2027",s:"Lundi à vendredi : une room par jour. Samedi et dimanche : CTF red team. Parcours finis : CTF tous les jours."},
- {n:"Pro Labs HTB",t:"Pro Labs HTB · après le Capstone",s:"Dante puis Offshore, un peu chaque jour."}
+ {n:"Pro Labs HTB",t:"Pro Labs HTB · après le Capstone",s:"Zephyr, Offshore, RastaLabs puis Shinra : de l’Active Directory jusqu’à une mission surveillée par des défenseurs."}
 ];
 function phOf(k){return CFIN&&k>CFIN?2:1}
 
@@ -179,8 +179,10 @@ var CTF=[
 ];
 /* Pro Labs HTB, après tous les CTF : [nom, description, flags, étapes d’environ une semaine] */
 var LABS=[
- ["Dante","16 machines, réseau d’entreprise, le plus accessible",27,6],
- ["Offshore","21 machines, Active Directory à plusieurs domaines",38,10]
+ ["Zephyr","17 machines, Active Directory, deux entreprises reliées",17,4],
+ ["Offshore","21 machines, grande entreprise, plusieurs domaines et forêts",38,10],
+ ["RastaLabs","15 machines, phishing et antivirus actif",22,5],
+ ["Shinra","14 machines, défenseurs (SOC) et EDR actifs, comme une vraie mission",12,7]
 ];
 
 /* ---------- registre des tâches ---------- */
@@ -238,7 +240,7 @@ function byO(a,b){return a.o-b.o||(a.x||0)-(b.x||0)}
 /* tâches du mois */
 (function(){
  var m;
- for(m="2027-01";m<="2027-10";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
+ for(m="2027-01";m<="2027-12";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
 })();
 
 /* ---------- jalons ---------- */
@@ -257,7 +259,7 @@ GR.forEach(function(g){if(g.htb)g.i.forEach(function(it){HT.push(it)})});
 var RULES=[
  "Du lundi au vendredi : une room par jour, dans l’ordre des parcours.",
  "Samedi et dimanche : les CTF red team, dans l’ordre de la liste. Une fois les parcours finis : tous les jours.",
- "Après le Capstone : les Pro Labs HTB, Dante puis Offshore, sans lire de solution.",
+ "Après le Capstone : les Pro Labs HTB, Zephyr, Offshore, RastaLabs puis Shinra, sans lire de solution.",
  "Aucune room ni aucun CTF refait deux fois.",
  "Un sommeil régulier.",
  "Bilan mensuel de 10 minutes : ce que j’ai terminé, retenu, décalé.",
