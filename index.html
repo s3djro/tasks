@@ -85,7 +85,7 @@ details.me>summary{padding:10px 12px;font-weight:600;font-size:.95rem;cursor:poi
 <main id="v"></main>
 <nav id="nv">
 <button type="button" data-t="a"><b>🏠</b>Aujourd’hui</button>
-<button type="button" data-t="w"><b>📅</b>Semaines</button>
+<button type="button" data-t="w"><b>📅</b>Jours</button>
 <button type="button" data-t="j"><b>🎯</b>Jalons</button>
 <button type="button" data-t="p"><b>⚙️</b>Plus</button>
 </nav>
@@ -334,7 +334,7 @@ var RULES=[
 
 /* calendrier dynamique : la suite se place juste après la dernière validation,
    sans jamais dépasser les dates prévues au départ */
-var WEEKS=[],FIN0=SEQ[SEQ.length-1].ps[0],FIN=FIN0;
+var WEEKS=[],DAYS=[],FIN0=SEQ[SEQ.length-1].ps[0],FIN=FIN0;
 function vday(it,k){var x=lkey(S[it.id].t);if(x>k)x=k;return x<START?START:x}
 function after(a,k){
  var m="",i,x;
@@ -381,6 +381,24 @@ function plan(){
  for(x in WK)set[x]=1;
  for(x in set)WEEKS.push(x);
  WEEKS.sort();
+ /* jours : tous ceux qui ont quelque chose de prévu, et les fins de mois (bilan) */
+ DAYS.length=0;set={};
+ [DAY,SQD,MCD,PCD,YCD,GCD].forEach(function(o){for(x in o)if(x>=START)set[x]=1});
+ for(x in WK)if(x>=START)set[x]=1;
+ for(x in MO)set[addk(nextM(x)+"-01",-1)]=1;
+ for(x in set)DAYS.push(x);
+ DAYS.sort();
+}
+function dayItems(k){
+ var out=[],a;
+ if(k==mon(k))(WK[k]||[]).slice().sort(byO).forEach(function(it){out.push({it:it,meta:"Cette semaine"})});
+ a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[],GCD[k]||[]).sort(byO);
+ a.forEach(function(it){
+  var i=it.ds?it.ds.indexOf(k):-1;
+  out.push({it:it,meta:it.ds&&it.ds.length>1&&i>=0?"Jour "+(i+1)+" sur "+it.ds.length:null});
+ });
+ if(addk(k,1).slice(0,7)!=k.slice(0,7))(MO[k.slice(0,7)]||[]).forEach(function(it){out.push({it:it,meta:"Fin du mois"})});
+ return out;
 }
 function has(it,k){return !!it.ds&&it.ds.indexOf(k)>=0}
 function weekItems(m){
@@ -552,35 +570,38 @@ function todayView(){
  return v;
 }
 
-function curWeek(){
- var k=todayK(),m=mon(k<START?START:k);
- if(WEEKS.indexOf(m)<0){m=m>WEEKS[WEEKS.length-1]?WEEKS[WEEKS.length-1]:WEEKS.filter(function(x){return x>=m})[0]}
- return m;
+function curDay(){
+ var k=todayK(),f;
+ if(!DAYS.length)return k;
+ if(DAYS.indexOf(k)>=0)return k;
+ f=DAYS.filter(function(x){return x>=k})[0];
+ return f||DAYS[DAYS.length-1];
 }
-function weekEl(m,cur){
- var d=document.createElement("details"),sm=el("summary"),its=weekItems(m),c=wcount(its),body=null;
- d.className="wk"+(m==cur?" cur":"");
- sm.appendChild(el("b","","Semaine du "+fmt(m<START?START:m,{day:"numeric",month:"long"})));
+function dayEl(k,cur){
+ var d=document.createElement("details"),sm=el("summary"),its=dayItems(k),c=wcount(its),body=null,t=todayK();
+ d.className="wk"+(k==cur?" cur":"");
+ sm.appendChild(el("b","",cap(fmt(k,{weekday:"long",day:"numeric",month:"long"}))+(k==t?" · aujourd’hui":"")));
  sm.appendChild(el("span","",c[0]+" / "+c[1]));
  d.appendChild(sm);
  function fill(){
   if(body)return;
   body=el("div","ls");
-  its.forEach(function(x){body.appendChild(row(x.it,{pre:x.pre}))});
+  its.forEach(function(x){body.appendChild(row(x.it,x.meta!=null?{meta:x.meta}:{}))});
   d.appendChild(body);
  }
- if(OPEN[m]){d.open=true;fill()}
- d.addEventListener("toggle",function(){OPEN[m]=d.open;if(d.open)fill()});
+ if(OPEN[k]){d.open=true;fill()}
+ d.addEventListener("toggle",function(){OPEN[k]=d.open;if(d.open)fill()});
  return d;
 }
-function weeksView(){
- head("Semaines","Chaque semaine : les séances prévues, jour par jour");
- var v=el("div"),cur=curWeek(),last=0,ph;
+function daysView(){
+ head("Jours","Chaque jour : ce qui est prévu");
+ var v=el("div"),cur=curDay(),lastPh=0,lastM="",ph;
  if(!INIT){INIT=true;OPEN[cur]=true}
- WEEKS.forEach(function(m){
-  ph=phOf(addk(m,3));
-  if(ph!=last){last=ph;v.appendChild(el("h2","ph",PH[ph-1].t));v.appendChild(el("p","ph",PH[ph-1].s))}
-  v.appendChild(weekEl(m,cur));
+ DAYS.forEach(function(k){
+  ph=phOf(k);
+  if(ph!=lastPh){lastPh=ph;v.appendChild(el("p","ph",PH[ph-1].t+" · "+PH[ph-1].s))}
+  if(k.slice(0,7)!=lastM){lastM=k.slice(0,7);v.appendChild(el("h2","ph",cap(mlab(lastM))))}
+  v.appendChild(dayEl(k,cur));
  });
  return v;
 }
@@ -656,7 +677,7 @@ function render(force){
  var y=window.pageYOffset,v=document.getElementById("v"),n,i,bs;
  if(force!==true&&TAB=="p"&&document.activeElement&&document.activeElement.id=="tok")return;
  plan();
- n=TAB=="a"?todayView():TAB=="w"?weeksView():TAB=="j"?milesView():plusView();
+ n=TAB=="a"?todayView():TAB=="w"?daysView():TAB=="j"?milesView():plusView();
  v.textContent="";v.appendChild(n);
  bs=document.querySelectorAll("#nv button");
  for(i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute("data-t")==TAB?"on":"";
@@ -702,7 +723,7 @@ function sync(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();sync()}});
 window.addEventListener("online",sync);
-window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,render:render,proj:proj,weekItems:weekItems,go:go};
+window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,render:render,proj:proj,weekItems:weekItems,dayItems:dayItems,DAYS:DAYS,go:go};
 render();sync();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
