@@ -128,9 +128,10 @@ var U={
  insa:"https://www.insa-centrevaldeloire.fr/sites/default/files/documents/2026/INSA_FICHE-FORMATION-STI_CMJN_V2.pdf"
 };
 var PH=[
- {n:"Parcours THM",t:"Parcours THM · janvier – juin 2027",s:"Lundi à vendredi : une room par jour. Samedi et dimanche : CTF red team. Parcours finis : CTF tous les jours."}
+ {n:"Parcours THM",t:"Parcours THM · janvier – juin 2027",s:"Lundi à vendredi : une room par jour. Samedi et dimanche : CTF red team. Parcours finis : CTF tous les jours."},
+ {n:"Pro Labs HTB",t:"Pro Labs HTB · après le Capstone",s:"Dante puis Offshore, un peu chaque jour."}
 ];
-function phOf(k){return 1}
+function phOf(k){return CFIN&&k>CFIN?2:1}
 
 /* ---------- THM ---------- */
 var H={"2026-12-25":1,"2027-01-01":1,"2027-03-29":1,"2027-05-06":1,"2027-05-17":1,"2027-07-14":1};
@@ -176,9 +177,14 @@ var CTF=[
   ["Stealth","Windows, évasion · moyen",1],
   ["Red Team Capstone Challenge","Mission red team complète · difficile, 10 h annoncées",8,1]]]
 ];
+/* Pro Labs HTB, après tous les CTF : [nom, description, flags, étapes d’environ une semaine] */
+var LABS=[
+ ["Dante","16 machines, réseau d’entreprise, le plus accessible",27,6],
+ ["Offshore","21 machines, Active Directory à plusieurs domaines",38,10]
+];
 
 /* ---------- registre des tâches ---------- */
-var ITEMS={},DAY={},WK={},MO={},SEQ=[],MAC=[],SQD={},MCD={},PS=[],DUE=[];
+var ITEMS={},DAY={},WK={},MO={},SEQ=[],MAC=[],PRO=[],SQD={},MCD={},PCD={},CFIN="",PS=[],DUE=[];
 function reg(it){if(ITEMS[it.id])throw new Error("id en double : "+it.id);ITEMS[it.id]=it;return it}
 function aD(k,it){it.d=k;reg(it);(DAY[k]=DAY[k]||[]).push(it)}
 function aW(m,it){it.w=m;reg(it);(WK[m]=WK[m]||[]).push(it)}
@@ -215,12 +221,24 @@ function byO(a,b){return a.o-b.o||(a.x||0)-(b.x||0)}
   });
  });
  PS.push({n:"CTF red team",a:MAC});
+ /* Pro Labs : tous les jours, par étapes ; la 1re s’arrête au dimanche pour caler les suivantes du lundi au dimanche */
+ LABS.forEach(function(g){
+  var a=g[4]=[],e,i,q,m;
+  for(e=1;e<=g[3];e++){
+   q=PRO.length?7:7-(D(c).getUTCDay()+6)%7;
+   m={id:"lab-"+g[0].toLowerCase()+"-"+e,k:"oscp",o:4,x:PRO.length,t:g[0]+" · étape "+e+" sur "+g[3],
+      s:"Objectif : "+(e==g[3]?"les "+g[2]+" flags":"environ "+Math.round(g[2]*e/g[3])+" flags sur "+g[2])+(e==1?" · "+g[1]:"")+(PRO.length?"":" · prends l’abonnement HTB PRO à ce moment-là, pas avant"),n:q,ps:[]};
+   for(i=0;i<q;i++){m.ps.push(c);c=addk(c,1)}
+   reg(m);PRO.push(m);a.push(m);
+  }
+  PS.push({n:"Pro Lab "+g[0],a:a});
+ });
 })();
 
 /* tâches du mois */
 (function(){
  var m;
- for(m="2027-01";m<="2027-06";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
+ for(m="2027-01";m<="2027-10";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
 })();
 
 /* ---------- jalons ---------- */
@@ -239,6 +257,7 @@ GR.forEach(function(g){if(g.htb)g.i.forEach(function(it){HT.push(it)})});
 var RULES=[
  "Du lundi au vendredi : une room par jour, dans l’ordre des parcours.",
  "Samedi et dimanche : les CTF red team, dans l’ordre de la liste. Une fois les parcours finis : tous les jours.",
+ "Après le Capstone : les Pro Labs HTB, Dante puis Offshore, sans lire de solution.",
  "Aucune room ni aucun CTF refait deux fois.",
  "Un sommeil régulier.",
  "Bilan mensuel de 10 minutes : ce que j’ai terminé, retenu, décalé.",
@@ -256,8 +275,9 @@ function after(a,k){
  for(i=0;i<a.length;i++)if(on(a[i].id)){x=lkey(S[a[i].id].t);if(x>k)x=k;if(x>m)m=x}
  m=m?addk(m,1):START;return m<START?START:m;
 }
-function place(list,k,ok){
+function place(list,k,ok,min){
  var c=after(list,k),first=true;
+ if(min&&c<=min)c=addk(min,1);
  function nx(){while(!ok(c))c=addk(c,1);var r=c;c=addk(c,1);return r}
  list.forEach(function(it){
   var a=[],e;
@@ -276,7 +296,7 @@ function place(list,k,ok){
 }
 function plan(){
  var k=todayK(),set={},x;
- [SQD,MCD].forEach(function(o){for(x in o)delete o[x]});
+ [SQD,MCD,PCD].forEach(function(o){for(x in o)delete o[x]});
  place(SEQ,k,work);
  FIN="";SEQ.forEach(function(it){if(it.e>FIN)FIN=it.e});
  place(MAC,k,function(c){return !work(c)||c>FIN});
@@ -285,9 +305,11 @@ function plan(){
   it.ds.forEach(function(c){if(work(c))wd=false;c=mon(c);if(!we[c]){we[c]=1;n++}});
   it.s=it.b+(it.n<2||on(it.id)?"":" · prévu sur "+(!wd?it.n+" jours":n>1?n+" week-ends":"1 week-end"));
  });
- [[SEQ,SQD],[MAC,MCD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
+ CFIN="";MAC.forEach(function(it){if(it.e>CFIN)CFIN=it.e});
+ place(PRO,k,function(){return true},CFIN);
+ [[SEQ,SQD],[MAC,MCD],[PRO,PCD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
  WEEKS.length=0;
- [DAY,SQD,MCD].forEach(function(o){for(x in o)set[mon(x)]=1});
+ [DAY,SQD,MCD,PCD].forEach(function(o){for(x in o)set[mon(x)]=1});
  for(x in WK)set[x]=1;
  for(x in set)WEEKS.push(x);
  WEEKS.sort();
@@ -298,7 +320,7 @@ function weekItems(m){
  (WK[m]||[]).slice().sort(byO).forEach(function(it){out.push({it:it,pre:""})});
  for(i=0;i<7;i++){
   k=addk(m,i);
-  a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[]).sort(byO);
+  a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[]).sort(byO);
   a.forEach(function(it){
    if(i>0&&has(it,addk(k,-1)))return;
    var j=i;while(j<6&&has(it,addk(m,j+1)))j++;
@@ -405,6 +427,13 @@ function todayView(){
   c.ls.appendChild(row(mx,{meta:i>=0?(mx.n>1?"Jour "+(i+1)+" sur "+mx.n:"Prévu aujourd’hui"):mx.e<k?"Prévu le "+lab(mx.e)+" · en retard":mx.d>k?"Prévu le "+lab(mx.d)+(mx.end&&nextU(SEQ)?" · finis d’abord les parcours":" · fais-le aujourd’hui pour avancer le calendrier"):"",late:mx.e<k}));
   v.appendChild(c);
  }
+ /* Pro Labs : quand toutes les rooms et tous les CTF sont faits */
+ if(!pre&&!nextU(SEQ)&&!nextU(MAC)&&(mx=nextU(PRO))){
+  i=mx.ds.indexOf(k);
+  c=card("Pro Lab HTB du jour",cntOn(PRO)+" / "+PRO.length);
+  c.ls.appendChild(row(mx,{meta:i>=0?"Jour "+(i+1)+" sur "+mx.n:mx.e<k?"Prévu jusqu’au "+lab(mx.e)+" · en retard":"Prévu le "+lab(mx.d)+" · commence aujourd’hui pour avancer le calendrier",late:mx.e<k}));
+  v.appendChild(c);
+ }
  /* aujourd'hui */
  (DAY[k]||[]).slice().sort(byO).forEach(function(it){if(paused(it))pz++;else its.push([it,{}])});
  if(its.length){
@@ -483,9 +512,9 @@ function groupCard(g){
  return c;
 }
 function milesView(){
- head("Jalons","Avancement des parcours et liste des CTF");
+ head("Jalons","Avancement des parcours, CTF et Pro Labs");
  var v=el("div"),c,bw,p;
- c=card("Parcours THM","");
+ c=card("Avancement","");
  PS.forEach(function(x){
   var n=cntOn(x.a),e="";x.a.forEach(function(it){if(it.e>e)e=it.e});
   bw=el("div","pg");
@@ -500,6 +529,11 @@ function milesView(){
  CTF.forEach(function(g){
   c=card("CTF · "+g[0],cntOn(g[2])+" / "+g[2].length);
   g[2].forEach(function(it){c.ls.appendChild(row(it,{meta:it.ds.length>1?(it.ds.length==2&&!work(it.d)&&it.e==addk(it.d,1)&&!work(it.e)?"Week-end du "+fmt(it.d,{day:"numeric",month:"long"}):"Du "+lab(it.d)+" au "+lab(it.e)):cap(fmt(it.d,{weekday:"long",day:"numeric",month:"long"}))}))});
+  v.appendChild(c);
+ });
+ LABS.forEach(function(g){
+  c=card("Pro Lab · "+g[0],cntOn(g[4])+" / "+g[4].length);
+  g[4].forEach(function(it){c.ls.appendChild(row(it,{meta:it.ds.length>1?"Du "+lab(it.d)+" au "+lab(it.e):cap(lab(it.d))}))});
   v.appendChild(c);
  });
  return v;
@@ -522,7 +556,7 @@ function plusView(){
  btn.onclick=function(){f.hidden=!f.hidden;if(!f.hidden)inp.focus()};
  f.appendChild(inp);f.appendChild(sv);c.ls.appendChild(f);
  v.appendChild(c);
- v.appendChild(el("p","ft","Parcours et CTF THM · plan du 1er janvier 2027"));
+ v.appendChild(el("p","ft","Parcours et CTF THM, Pro Labs HTB · plan du 1er janvier 2027"));
  return v;
 }
 
@@ -576,7 +610,7 @@ function sync(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();sync()}});
 window.addEventListener("online",sync);
-window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,render:render,proj:proj,weekItems:weekItems,go:go};
+window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,render:render,proj:proj,weekItems:weekItems,go:go};
 render();sync();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
