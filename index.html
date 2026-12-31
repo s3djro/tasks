@@ -186,7 +186,7 @@ var LABS=[
 ];
 
 /* ---------- registre des tâches ---------- */
-var ITEMS={},DAY={},WK={},MO={},SEQ=[],MAC=[],PRO=[],SQD={},MCD={},PCD={},CFIN="",PS=[],DUE=[];
+var ITEMS={},DAY={},WK={},MO={},SEQ=[],MAC=[],PRO=[],SQD={},MCD={},PCD={},CFIN="",PS=[],DUE=[],LIV=[];
 function reg(it){if(ITEMS[it.id])throw new Error("id en double : "+it.id);ITEMS[it.id]=it;return it}
 function aD(k,it){it.d=k;reg(it);(DAY[k]=DAY[k]||[]).push(it)}
 function aW(m,it){it.w=m;reg(it);(WK[m]=WK[m]||[]).push(it)}
@@ -241,6 +241,28 @@ function byO(a,b){return a.o-b.o||(a.x||0)-(b.x||0)}
 (function(){
  var m;
  for(m="2027-01";m<="2027-12";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
+})();
+
+/* lecture : pages par jour, dates fixes (hors des 3 h de THM / HTB) */
+(function(){
+ var L=[
+  {t:"Bourbon · Cybersécurité offensive",p:261,pd:5,from:"2027-01-01",note:"concepts, à relier à THM · pendant le cours Python"},
+  {t:"Black Hat Python",p:216,pd:8,from:"2027-03-05",note:"tape le code en lisant · après le cours Python"},
+  {t:"Black Hat Go",p:368,pd:8,from:"2027-06-03",note:"après ton cours Go"},
+  {t:"Red Team Engineering",p:352,pd:8,from:"2027-07-19",note:"pendant Offshore"},
+  {t:"Evasion Engineering",p:256,pd:8,from:"2027-09-01",note:"pendant RastaLabs et Shinra"}
+ ];
+ L.forEach(function(b){
+  b.ids=[];var done=0,k=b.from,part=0,a,z,id;
+  while(done<b.p){
+   part++;a=done+1;z=Math.min(b.p,done+b.pd);
+   id="rd"+b.from+"."+part;
+   aD(k,{id:id,k:"code",o:5,t:"Lecture : "+b.t,s:"p. "+a+" à "+z+" · "+(z-a+1)+(z-a+1>1?" pages":" page")+(part==1?" · "+b.note:"")});
+   b.ids.push(id);done=z;k=addk(k,1);
+  }
+  b.start=b.from;b.end=addk(k,-1);
+ });
+ LIV=L;
 })();
 
 /* ---------- jalons ---------- */
@@ -514,7 +536,7 @@ function groupCard(g){
  return c;
 }
 function milesView(){
- head("Jalons","Avancement des parcours, CTF et Pro Labs");
+ head("Jalons","Avancement des parcours, CTF, Pro Labs et lecture");
  var v=el("div"),c,bw,p;
  c=card("Avancement","");
  PS.forEach(function(x){
@@ -538,6 +560,18 @@ function milesView(){
   g[4].forEach(function(it){c.ls.appendChild(row(it,{meta:it.ds.length>1?"Du "+lab(it.d)+" au "+lab(it.e):cap(lab(it.d))}))});
   v.appendChild(c);
  });
+ c=card("Lecture","");
+ LIV.forEach(function(b){
+  var n=0;b.ids.forEach(function(id){if(on(id))n++});
+  bw=el("div","pg");
+  var h=el("div");h.style.cssText="display:flex;justify-content:space-between;gap:8px;margin-bottom:5px";
+  h.appendChild(el("b","",b.t.split(" · ")[0]));h.appendChild(el("span","",n+" / "+b.ids.length+" j"));
+  bw.appendChild(h);
+  var bar=el("div","bar"),f=el("i");f.style.width=(100*n/b.ids.length)+"%";bar.appendChild(f);bw.appendChild(bar);
+  bw.appendChild(el("small","",b.p+" pages · "+b.pd+"/jour · "+lab(b.start)+" → "+lab(b.end)));
+  c.ls.appendChild(bw);
+ });
+ v.appendChild(c);
  return v;
 }
 
@@ -612,7 +646,7 @@ function sync(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();sync()}});
 window.addEventListener("online",sync);
-window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,render:render,proj:proj,weekItems:weekItems,go:go};
+window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,render:render,proj:proj,weekItems:weekItems,go:go};
 render();sync();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
