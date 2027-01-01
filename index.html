@@ -51,11 +51,12 @@ a.lk{display:inline-block;margin-top:3px;font-size:.82rem;color:var(--ac);text-d
 .k-labo{--kc:var(--c-oscp)}
 .r .ca{display:inline-block;margin-top:5px;color:var(--ac);cursor:pointer;font-size:.82rem;user-select:none}
 .r .det{margin-top:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:rgba(127,127,127,.07);cursor:default}
-.r .det .dt2{display:block;margin-bottom:6px;font-weight:600}
-.r .det ol{margin:0 0 8px;padding-left:20px}
-.r .det li{margin:3px 0;font-size:.9rem}
-.r .det .dn{display:block;color:var(--mu);font-size:.85rem}
-.r .det .dr{margin-bottom:6px;font-size:.85rem}
+.r .det .dt2{display:block;margin-bottom:8px;font-weight:600;font-size:.95rem}
+.r .det .dh{display:block;font-weight:600;margin:2px 0 6px;font-size:.88rem}
+.r .det ol{margin:0 0 10px;padding-left:24px}
+.r .det li{margin:7px 0;font-size:.92rem;line-height:1.5}
+.r .det .dn{display:block;margin-top:2px;color:var(--mu);font-size:.88rem}
+.r .det .dr{display:block;margin-bottom:8px;font-size:.88rem}
 .k-misc{--kc:var(--c-misc)}.k-oscp{--kc:var(--c-oscp)}.k-asm{--kc:var(--c-asm)}.k-j{--kc:var(--c-j)}
 .bar{height:8px;background:var(--bd);border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .25s}
@@ -754,10 +755,11 @@ function row(it,o){
   var cr=el("span","ca"),pan=el("div","det");
   cr.textContent=(LABOPEN[it.id]?"▾":"▸")+" détail du jour";
   pan.style.display=LABOPEN[it.id]?"block":"none";
-  pan.appendChild(el("div","dt2","Objectif : "+it.det.o));
+  pan.appendChild(el("div","dt2","🎯 Objectif : "+it.det.o));
+  pan.appendChild(el("div","dh","✅ Les étapes, à faire une par une dans l’ordre :"));
   var ol=el("ol");it.det.s.forEach(function(st){ol.appendChild(el("li","",st))});pan.appendChild(ol);
-  if(it.det.r&&it.det.r.length)pan.appendChild(el("div","dr","Ressources : "+it.det.r.join(" · ")));
-  pan.appendChild(el("span","dn","Fini quand : "+it.det.d));
+  if(it.det.r&&it.det.r.length)pan.appendChild(el("div","dr","📚 Pour t’aider : "+it.det.r.join(" · ")));
+  pan.appendChild(el("span","dn","🏁 C’est terminé quand : "+it.det.d));
   cr.onclick=function(e){e.preventDefault();e.stopPropagation();LABOPEN[it.id]=!LABOPEN[it.id];pan.style.display=LABOPEN[it.id]?"block":"none";cr.textContent=(LABOPEN[it.id]?"▾":"▸")+" détail du jour"};
   pan.onclick=function(e){e.preventDefault();e.stopPropagation()};
   dv.appendChild(cr);dv.appendChild(pan);
