@@ -49,6 +49,12 @@ label.pz{opacity:.45}
 a.lk{display:inline-block;margin-top:3px;font-size:.82rem;color:var(--ac);text-decoration:none}
 .k-thm{--kc:var(--c-thm)}.k-mach{--kc:var(--c-mach)}.k-code{--kc:var(--c-code)}.k-pi{--kc:var(--c-pi)}.k-go{--kc:var(--c-maths)}
 .k-labo{--kc:var(--c-oscp)}
+.r .ca{display:inline-block;margin-top:5px;color:var(--ac);cursor:pointer;font-size:.82rem;user-select:none}
+.r .det{margin-top:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:rgba(127,127,127,.07);cursor:default}
+.r .det .dt2{display:block;margin-bottom:6px;font-weight:600}
+.r .det ol{margin:0 0 8px;padding-left:20px}
+.r .det li{margin:3px 0;font-size:.9rem}
+.r .det .dn{display:block;color:var(--mu);font-size:.85rem}
 .k-misc{--kc:var(--c-misc)}.k-oscp{--kc:var(--c-oscp)}.k-asm{--kc:var(--c-asm)}.k-j{--kc:var(--c-j)}
 .bar{height:8px;background:var(--bd);border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .25s}
@@ -244,11 +250,6 @@ function byO(a,b){return a.o-b.o||(a.x||0)-(b.x||0)}
  });
 })();
 
-/* tâches du mois */
-(function(){
- var m;
- for(m="2027-01";m<="2027-12";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
-})();
 
 /* lecture : pages par jour, dates fixes (hors des 4 h de THM / HTB) */
 (function(){
@@ -346,11 +347,95 @@ var LABT3=["MITRE ATT&CK : lire la matrice, tactiques et techniques","Choisir un
  "Simuler l’étape finale (un fichier témoin, pas de vrai chiffrement)","Côté défense : ce que Sysmon / Wazuh ont vu",
  "Purple team : améliorer la détection","Écrire un scénario d’exercice de crise (injects, rôles, chronologie)",
  "Bilan : rapport + plan de détection"];
+/* détail très complet, jour par jour, affiché au clic sur un labo */
+var DETA1=[
+ {o:"Avoir un hyperviseur prêt à héberger toutes tes VM.",s:["Télécharger l’ISO Proxmox VE et créer une clé USB bootable.","Installer Proxmox sur le mini-serveur, sur un disque dédié.","Lui donner une IP fixe sur ton réseau de gestion.","Ouvrir l’interface web https://IP:8006 et te connecter.","Désactiver le dépôt « enterprise », activer « no-subscription », puis mettre à jour."],d:"Tu ouvres l’interface Proxmox et ton nœud apparaît, à jour."},
+ {o:"Préparer des réseaux internes isolés.",s:["Écrire ton plan d’adressage (gestion, labo 10.10.10.0/24).","Créer un bridge « vmbr-labo » sans carte physique (réseau isolé).","Garder vmbr0 pour l’accès extérieur et la gestion.","Activer le pare-feu au niveau Datacenter.","Prendre un snapshot de l’état vierge."],d:"Tu as un réseau interne isolé, distinct de la gestion."},
+ {o:"Un routeur/pare-feu qui sépare tes réseaux.",s:["Créer une VM OPNsense avec 2 cartes : WAN sur vmbr0, LAN sur vmbr-labo.","Installer OPNsense.","Régler l’interface LAN en 10.10.10.1 et activer le DHCP.","Depuis une VM de test du LAN, vérifier qu’elle reçoit une IP.","Tester la sortie Internet via OPNsense."],d:"Une VM du LAN obtient une IP et sort par OPNsense."},
+ {o:"Découper le labo en zones.",s:["Activer les VLAN sur le bridge (vlan-aware).","Créer dans OPNsense les VLAN : admin, serveurs, clients, invités.","Donner à chacun son sous-réseau et son DHCP.","Relier chaque VM au bon VLAN dans Proxmox (tag).","Vérifier qu’une VM « invités » est bien dans son sous-réseau."],d:"Chaque zone a son sous-réseau, les VM sont rangées par zone."},
+ {o:"Contrôler les flux entre zones.",s:["Écrire la matrice des flux autorisés (admin→tout, invités→Internet seulement).","Créer les règles OPNsense par interface.","Bloquer par défaut, autoriser seulement l’explicite.","Tester : depuis « invités », tu ne dois PAS joindre « serveurs ».","Journaliser les refus."],d:"Les invités sont bien coupés des serveurs, flux testés."},
+ {o:"Rejoindre ton labo à distance en sécurité.",s:["Activer WireGuard (ou OpenVPN) dans OPNsense.","Créer un profil client pour ton PC.","N’ouvrir que le port VPN côté WAN.","Te connecter depuis l’extérieur et joindre le VLAN admin.","Vérifier que seul l’admin est joignable par le VPN."],d:"Tu administres le labo à distance par le VPN."},
+ {o:"Reproduire le Wi-Fi ouvert d’une clinique.",s:["Brancher une borne ou créer un SSID séparé.","Mapper le SSID invités sur le VLAN invités.","Activer l’isolation client.","N’autoriser que l’accès Internet.","Tester avec un téléphone : aucun accès au LAN interne."],d:"Un appareil du Wi-Fi invités ne voit que l’Internet."},
+ {o:"Donner un annuaire et des baux propres au labo.",s:["Configurer le DNS interne (résolveur OPNsense ou futur DC).","Créer une zone interne (ex. labo.local).","Réserver des IP fixes pour les serveurs.","Vérifier la résolution par nom depuis un client.","Documenter les noms et IP."],d:"Les machines se résolvent par nom dans le labo."},
+ {o:"Automatiser le déploiement des environnements.",s:["Préparer une VM pour Ludus.","Installer Ludus et configurer sa clé API.","Lire la doc des « ranges ».","Vérifier la connexion à ton hyperviseur.","Lancer un déploiement d’essai minimal."],d:"Ludus répond et peut déployer une VM."},
+ {o:"Un Active Directory vulnérable prêt à l’emploi.",s:["Récupérer le modèle GOAD-Light dans Ludus.","Lancer le déploiement (3 VM, 1 forêt, 2 domaines).","Attendre la fin du provisioning Ansible.","Vérifier que les contrôleurs de domaine répondent.","Faire un snapshot « GOAD vierge »."],d:"GOAD-Light tourne, snapshot pris."},
+ {o:"Comprendre l’AD en le montant toi-même.",s:["Créer une VM Windows Server.","La promouvoir contrôleur de domaine (nouvelle forêt).","Installer le rôle DNS intégré.","Créer le domaine (ex. clinique.local).","Joindre un poste Windows client au domaine."],d:"Un poste est membre de ton domaine."},
+ {o:"Structurer l’annuaire comme une vraie organisation.",s:["Créer des unités d’organisation (par service).","Créer des utilisateurs et des groupes.","Ranger les utilisateurs dans les groupes.","Créer un compte « admin du domaine » séparé de ton compte courant.","Documenter qui est quoi."],d:"L’annuaire reflète une petite organisation."},
+ {o:"Appliquer des règles à grande échelle.",s:["Créer une GPO de politique de mot de passe.","Créer une GPO qui déploie un paramètre (pare-feu, fond d’écran).","Lier les GPO aux bonnes OU.","Forcer gpupdate sur un client et vérifier.","Noter l’ordre d’application."],d:"Une GPO s’applique et tu sais pourquoi."},
+ {o:"Gérer l’accès aux fichiers.",s:["Créer un partage de fichiers sur un serveur.","Poser des droits NTFS par groupe.","Tester l’accès avec deux utilisateurs différents.","Repérer un partage trop ouvert (à corriger plus tard).","Documenter les droits."],d:"Deux utilisateurs ont des accès différents, comme prévu."},
+ {o:"Comprendre l’autorité de certification interne.",s:["Installer le rôle ADCS (Enterprise CA) sur un serveur.","Publier un modèle de certificat simple.","Demander un certificat depuis un client.","Lire à quoi servent les modèles.","Noter les modèles et leurs droits."],d:"Un client obtient un certificat de ta CA."},
+ {o:"Voir ce qui se passe sur les machines.",s:["Télécharger Sysmon et une config de référence reconnue.","Installer Sysmon sur le DC et les clients.","Vérifier les journaux dans l’Observateur d’événements.","Générer une action de test et la retrouver.","Noter les IDs d’événements utiles."],d:"Tu retrouves une action de test dans les logs Sysmon."},
+ {o:"Centraliser et chercher dans les journaux.",s:["Déployer Wazuh (ou ELK) dans le VLAN serveurs.","Installer l’agent sur le DC et les clients.","Faire remonter les logs Windows et Sysmon.","Créer un tableau de bord simple.","Lancer une recherche sur une action de test."],d:"Les logs arrivent au centre et sont cherchables."},
+ {o:"Avoir une vue claire de ton labo.",s:["Dessiner VLAN, sous-réseaux, VM et flux autorisés (draw.io).","Marquer ce qui est exposé et ce qui est protégé.","Lister les comptes à privilèges.","Repérer les points faibles volontaires.","Exporter le schéma dans tes notes."],d:"Un schéma à jour de tout le labo."},
+ {o:"Pouvoir revenir en arrière vite.",s:["Prendre des snapshots « propres » de chaque VM clé.","Mettre en place une sauvegarde Proxmox planifiée.","Tester une restauration.","Écrire la procédure de remise à zéro.","Étiqueter les snapshots."],d:"Tu restaures une VM à l’état voulu en quelques minutes."},
+ {o:"Préparer une Kali propre et isolée.",s:["Créer ou mettre à jour ta VM Kali.","L’attacher au VLAN « attaquant ».","Installer tes outils (netexec, impacket, BloodHound…).","Faire un snapshot « Kali prête ».","Vérifier qu’elle atteint les cibles mais pas ton réseau perso."],d:"Kali est prête, isolée, avec snapshot."},
+ {o:"Clore le bloc réseau avec une base solide.",s:["Relire ton schéma et ta matrice de flux.","Vérifier que chaque règle a une raison.","Lister ce que tu sais monter sans aide.","Noter 3 choses à revoir.","Sauvegarder l’ensemble du labo."],d:"Tu expliques ton labo à voix haute en 5 minutes."}
+];
+var DETA2=[
+ {o:"Avoir un environnement Microsoft 365 à toi.",s:["Créer un tenant M365 (essai E5 puis payant).","Réserver un domaine de test.","Créer le compte admin global + un compte admin de secours.","Activer la journalisation d’audit.","Noter les identifiants en lieu sûr."],d:"Tu te connectes au centre d’administration M365."},
+ {o:"Peupler l’annuaire cloud.",s:["Créer plusieurs utilisateurs et groupes.","Donner des rôles différents (utilisateur, assistant admin).","Attribuer des licences.","Explorer le portail Entra.","Documenter la structure."],d:"Ton annuaire Entra ressemble à une petite organisation."},
+ {o:"Relier l’AD local au cloud (hybride).",s:["Installer Entra Connect sur un serveur du labo.","Choisir la synchro par hash de mot de passe pour commencer.","Lancer une synchro.","Vérifier que tes comptes locaux apparaissent dans Entra.","Noter ce qui est synchronisé ou non."],d:"Un compte local se connecte aussi côté M365."},
+ {o:"Contrôler qui se connecte, d’où, comment.",s:["Créer une règle qui exige le MFA.","Créer une règle qui bloque les connexions hors zone.","Tester en te connectant.","Comprendre le mode « report-only ».","Documenter chaque règle."],d:"Une connexion sans MFA est bien bloquée."},
+ {o:"Renforcer l’authentification.",s:["Activer les méthodes (appli authenticator, etc.).","Forcer le MFA pour les comptes admin.","Tester l’enrôlement d’un utilisateur.","Comprendre les risques des « mots de passe d’application ».","Noter la politique."],d:"Les comptes admin exigent le MFA."},
+ {o:"Gérer les appareils.",s:["Configurer Intune.","Inscrire un poste Windows 11 de test.","Pousser une politique de conformité.","Vérifier l’état de conformité.","Lier conformité et accès conditionnel."],d:"Un poste non conforme se voit refuser l’accès."},
+ {o:"Mettre la défense moderne en marche.",s:["Activer Defender for Office (anti-phishing).","Activer Defender for Endpoint sur le poste.","Regarder le tableau des alertes.","Lancer un test inoffensif (fichier EICAR).","Noter où lire les alertes."],d:"Une alerte de test apparaît dans Defender."},
+ {o:"Comprendre l’identité Microsoft proprement.",s:["Suivre un parcours « identité Entra » sur Microsoft Learn.","Noter les notions clés (tenant, rôles, service principal).","Faire les exercices.","Relier au labo que tu as monté.","Écrire 5 points retenus."],d:"Tu expliques tenant, rôle et service principal."},
+ {o:"Comprendre la sécurité de M365.",s:["Suivre un parcours « sécurité M365 » sur Microsoft Learn.","Repérer Defender, Purview et l’accès conditionnel.","Faire les exercices.","Relier au labo.","Écrire 5 points retenus."],d:"Tu situes les grandes briques de sécurité M365."},
+ {o:"Savoir qui peut quoi.",s:["Lister les rôles d’annuaire et leurs pouvoirs.","Comparer rôle Entra et rôle Azure RBAC.","Créer un compte à privilèges limités.","Explorer PIM (accès juste-à-temps) si disponible.","Documenter les comptes sensibles."],d:"Tu sais quels rôles sont dangereux et pourquoi."},
+ {o:"Comprendre les identités non-humaines.",s:["Enregistrer une application de test.","Créer son service principal.","Lui donner un secret ou un certificat.","Lui attribuer des permissions.","Noter comment une appli peut devenir une porte d’entrée."],d:"Tu as une appli avec son SP et ses permissions."},
+ {o:"Mesurer le pouvoir des permissions d’API.",s:["Lister des permissions Graph courantes.","Distinguer permissions déléguées et applicatives.","Donner une permission à ton appli de test.","Voir ce qu’elle peut lire.","Repérer les permissions trop larges."],d:"Tu sais lire le risque d’une permission Graph."},
+ {o:"Mettre en place le labo Entra vulnérable.",s:["Créer un tenant de test dédié (jamais le vrai).","Suivre la doc EntraGoat.","Lancer le script PowerShell de déploiement.","Vérifier que les scénarios sont créés.","Prendre des notes de départ."],d:"EntraGoat est déployé dans un tenant isolé."},
+ {o:"Étudier un chemin d’abus d’identité.",s:["Lire l’objectif du scénario.","Cartographier les objets concernés.","Suivre le chemin prévu pas à pas.","Comprendre pourquoi ça fonctionne.","Noter la correction côté défense."],d:"Tu atteins le flag et tu sais fermer la faille."},
+ {o:"Étudier l’abus de permissions d’application.",s:["Lire le scénario.","Identifier la permission en cause.","Dérouler le chemin.","Relier à ce que tu as vu sur les permissions Graph.","Noter la remédiation."],d:"Flag obtenu, correction comprise."},
+ {o:"S’entraîner sur une infra cloud réaliste.",s:["Te connecter au lab via le VPN fourni.","Suivre l’énumération Azure/Entra.","Obtenir un premier accès.","Prendre des notes horodatées.","Comparer avec ta propre infra."],d:"Foothold obtenu, notes prises."},
+ {o:"Comprendre les fuites de stockage cloud.",s:["Connecter le VPN du lab.","Repérer un conteneur de stockage mal configuré.","Enchaîner vers un accès Entra.","Obtenir le flag.","Noter la mauvaise config d’origine."],d:"Tu expliques comment un stockage ouvert mène à un accès."},
+ {o:"Relier l’humain et le cloud.",s:["Suivre le scénario de phishing du lab.","Capturer puis abuser l’authentification.","Passer en latéral dans l’environnement hybride.","Obtenir le flag.","Noter les signaux qu’un SOC verrait."],d:"Accès obtenu, signaux de détection notés."},
+ {o:"Relier tes deux mondes.",s:["Sur ton labo hybride, partir d’un compte local.","Suivre comment il devient utilisable côté M365.","Repérer les comptes synchronisés à privilèges.","Dessiner le chemin.","Marquer les points de contrôle."],d:"Un schéma du chemin local → cloud."},
+ {o:"Savoir défendre l’hybride.",s:["Lister les protections (MFA, accès conditionnel, comptes admin cloud-only).","Appliquer 2 protections sur ton labo.","Retester le chemin de la veille.","Mesurer ce qui est bloqué.","Documenter."],d:"Le chemin de la veille est nettement plus dur à suivre."},
+ {o:"Consolider ce que tu as appris.",s:["Rassembler tes schémas AD, Entra et hybride.","Écrire une page « où vivent les identités ».","Lister les comptes les plus sensibles.","Noter 3 risques majeurs.","Ranger dans tes notes."],d:"Une page claire sur l’identité hybride."},
+ {o:"Clore la partie cloud.",s:["Expliquer à voix haute le chemin local → cloud.","Vérifier que tu sais le défendre.","Lister ce qui reste flou.","Prendre des snapshots de tes tenants et du labo.","Choisir 2 points à approfondir."],d:"Tu racontes le chemin et sa défense sans notes."},
+ {o:"Poser les zones d’une clinique.",s:["Créer 4 VLAN : administratif, imagerie, dossier patient (DPI), invités.","Donner sous-réseaux et règles.","Bloquer l’imagerie depuis les invités.","Documenter la matrice des flux.","Tester un flux interdit."],d:"Les zones clinique sont en place et cloisonnées."},
+ {o:"Découvrir un vrai logiciel d’imagerie médicale.",s:["Déployer Orthanc dans le VLAN imagerie.","Ouvrir son interface web.","Importer des images DICOM d’exemple (jeux publics).","Explorer patients / études / séries.","Noter les ports utilisés."],d:"Orthanc affiche des études DICOM d’exemple."},
+ {o:"Comprendre le standard d’imagerie.",s:["Lire les bases DICOM (patient / étude / série / image).","Regarder les métadonnées d’une image.","Comprendre le protocole réseau DICOM (C-STORE, C-FIND).","Repérer ce qui est sensible.","Noter les risques vie privée."],d:"Tu lis une fiche DICOM et sais ce qui est sensible."},
+ {o:"Découvrir un dossier patient informatisé.",s:["Déployer OpenEMR dans le VLAN DPI.","Faire l’installation initiale.","Créer des patients fictifs.","Explorer les rôles et les accès.","Noter où sont stockées les données."],d:"OpenEMR tourne avec des patients fictifs."},
+ {o:"Comprendre comment les logiciels santé se parlent.",s:["Lire les bases de HL7 v2 et de FHIR.","Regarder un message d’exemple.","Comprendre ce qui circule (identité, résultats).","Repérer l’absence fréquente de chiffrement.","Noter les risques."],d:"Tu expliques à quoi servent HL7 et FHIR."},
+ {o:"Localiser la donnée sensible.",s:["Parcourir Orthanc et OpenEMR.","Lister où vivent les données (bases, partages, sauvegardes).","Marquer les flux entre logiciels.","Identifier les copies.","Mettre à jour ton schéma."],d:"Une carte des données patients de ta mini-clinique."},
+ {o:"Comprendre les accès à la donnée.",s:["Lister les comptes d’Orthanc et d’OpenEMR.","Noter les comptes partagés ou trop puissants.","Repérer les accès de télémaintenance.","Proposer un moindre privilège.","Documenter."],d:"Tu sais qui accède à quoi, et où ça cloche."},
+ {o:"Réduire la surface d’attaque.",s:["Renforcer les règles entre VLAN imagerie et administratif.","N’autoriser que les flux nécessaires.","Tester qu’un poste admin ne parle pas directement au PACS.","Journaliser.","Documenter."],d:"L’imagerie n’est joignable que par ce qui en a besoin."},
+ {o:"Traiter une porte d’entrée classique en santé.",s:["Lister les accès de télémaintenance fournisseurs.","Comprendre le risque (accès permanent, comptes partagés).","Proposer un accès à la demande et tracé.","Simuler un accès encadré dans le labo.","Documenter."],d:"Tu sais encadrer un accès de télémaintenance."},
+ {o:"Connaître le cadre français de sécurité santé.",s:["Ouvrir la PGSSI-S sur le site de l’ANS.","Lire les documents clés (identification, imputabilité).","Noter ce qui s’applique à une clinique.","Relier à ton labo.","Écrire 5 points retenus."],d:"Tu cites les exigences PGSSI-S qui te concernent."},
+ {o:"Comprendre l’obligation d’hébergement certifié.",s:["Lire ce qu’est la certification HDS.","Comprendre quand elle s’applique.","Repérer qui héberge quoi dans une clinique.","Noter l’impact sur le cloud.","Documenter."],d:"Tu expliques à quoi sert la certification HDS."},
+ {o:"Savoir comment les SI santé échangent officiellement.",s:["Parcourir le cadre d’interopérabilité CI-SIS de l’ANS.","Repérer les volets utiles.","Relier à HL7/FHIR et DICOM.","Noter l’impact sécurité.","Écrire l’essentiel."],d:"Tu situes le CI-SIS par rapport aux échanges."},
+ {o:"Suivre la menace du secteur.",s:["Trouver le CERT Santé et la Cyberveille.","S’abonner aux bulletins.","Lire 2 alertes récentes.","Noter les menaces visant les cliniques.","Mettre un rappel de lecture hebdomadaire."],d:"Tu reçois et tu lis la veille santé."},
+ {o:"Poser les garde-fous d’une mission santé.",s:["Lister les systèmes interdits (biomédical, soins en production).","Écrire les conditions d’arrêt.","Définir les horaires sûrs.","Prévoir les contacts d’urgence.","Ranger dans un modèle de règles d’engagement."],d:"Un modèle d’exclusions prêt pour une mission."},
+ {o:"Comprendre le matériel médical sans y toucher.",s:["Lire les travaux de l’AFIB sur la cybersécurité biomédicale.","Découvrir l’Apssis et ses ressources.","Noter pourquoi on ne teste pas ces appareils.","Lister les précautions.","Écrire l’essentiel."],d:"Tu sais pourquoi et comment éviter le biomédical."},
+ {o:"Vue d’ensemble de l’environnement santé.",s:["Dessiner VLAN, logiciels (Orthanc, OpenEMR), données et flux.","Marquer zones sensibles et exclusions.","Repérer les chemins d’attaque plausibles.","Marquer les points de détection.","Exporter le schéma."],d:"Un schéma complet de ta mini-clinique."},
+ {o:"Le livrable clé côté santé.",s:["Rédiger une page de synthèse sur les données patients.","Indiquer emplacements, comptes et flux.","Classer par sensibilité.","Proposer 3 améliorations.","Relire."],d:"Une page qui répond à la question en un coup d’œil."},
+ {o:"Clore la partie santé.",s:["Expliquer ce qui change dans une clinique par rapport à une entreprise.","Relire ta liste d’exclusions.","Vérifier que tu sais où sont les données patients.","Lister ce qui reste à approfondir.","Sauvegarder la mini-clinique."],d:"Tu expliques les spécificités santé sans notes."}
+];
+var DETA3=[
+ {o:"Comprendre le langage commun des attaques.",s:["Ouvrir attack.mitre.org.","Parcourir les tactiques, de l’accès initial à l’impact.","Retrouver 5 techniques que tu connais déjà.","Lire 2 fiches de technique en entier.","Noter le vocabulaire."],d:"Tu navigues dans ATT&CK et tu parles « tactique / technique »."},
+ {o:"Partir d’un adversaire réel et documenté.",s:["Ouvrir la section « Groups » d’ATT&CK.","Choisir un groupe ransomware bien documenté.","Lister les techniques qui lui sont attribuées.","Repérer celles que ton labo permet de rejouer.","Noter ta sélection."],d:"Une liste de techniques du groupe, réalisables dans ton labo."},
+ {o:"Écrire ton scénario, étape par étape.",s:["Ordonner les techniques : accès initial → découverte → latéral → privilèges → persistance → impact simulé.","Pour chacune, noter l’outil et la cible dans ton labo.","Définir ce que tu veux observer côté défense.","Fixer des critères de réussite.","Écrire le plan."],d:"Un plan d’émulation écrit, du début à l’impact simulé."},
+ {o:"Avoir des tests unitaires d’attaque.",s:["Installer Atomic Red Team sur une VM cible de test.","Lire comment un « atomic test » est structuré.","Lancer un test très simple.","Vérifier le résultat.","Noter où trouver les tests par technique ATT&CK."],d:"Un premier test atomique s’exécute proprement."},
+ {o:"Jouer la première phase, en sécurité.",s:["Choisir les atomics correspondant à ton accès initial.","Les lancer sur la VM de test.","Observer dans Sysmon / Wazuh.","Noter ce qui est détecté ou non.","Consigner horodaté."],d:"Les techniques d’accès initial jouées et observées."},
+ {o:"Jouer la phase de propagation.",s:["Sélectionner les atomics de mouvement latéral.","Les exécuter entre deux machines du labo.","Regarder les traces réseau et système.","Noter les détections.","Consigner horodaté."],d:"Le latéral joué, traces analysées."},
+ {o:"Jouer la montée en puissance et le maintien.",s:["Lancer les atomics d’élévation et de persistance.","Vérifier ce qui est créé (comptes, tâches, clés).","Observer côté défense.","Tout noter pour pouvoir nettoyer ensuite.","Consigner horodaté."],d:"Techniques jouées, éléments créés listés pour le nettoyage."},
+ {o:"Passer à l’émulation automatisée et chaînée.",s:["Déployer le serveur Caldera dans le labo.","Déployer un agent sur une VM cible.","Vérifier que l’agent « appelle » le serveur.","Explorer l’interface.","Noter les notions (agent, ability, adversary)."],d:"Un agent Caldera répond au serveur."},
+ {o:"Assembler ton adversaire.",s:["Créer un profil « adversary » avec les abilities de ton plan.","Les ordonner selon ton scénario.","Limiter le périmètre aux VM de test.","Préparer l’observation côté défense.","Sauvegarder le profil."],d:"Un adversaire Caldera prêt, limité à tes cibles."},
+ {o:"Dérouler la chaîne complète.",s:["Lancer l’opération sur les cibles de test.","Suivre chaque étape et son résultat.","Arrêter si quelque chose sort du périmètre.","Récupérer le rapport d’opération.","Consigner horodaté."],d:"La chaîne se déroule du début jusqu’à l’avant-impact."},
+ {o:"Matérialiser l’impact sans rien détruire.",s:["Remplacer toute action de chiffrement par le dépôt d’un fichier témoin (ex. RANSOM_TEST.txt).","Vérifier qu’aucune donnée réelle n’est touchée.","Mesurer où l’impact aurait eu lieu.","Documenter la portée théorique.","Consigner horodaté."],d:"Un témoin déposé, zéro donnée réelle affectée."},
+ {o:"Mesurer la visibilité de la défense.",s:["Reprendre toute la chaîne dans les journaux.","Marquer chaque étape « vue / pas vue ».","Identifier les angles morts.","Classer par tactique ATT&CK.","Écrire le constat."],d:"Une grille « détecté / non détecté » par étape."},
+ {o:"Transformer l’attaque en meilleure défense.",s:["Choisir 3 étapes non détectées.","Écrire ou activer une règle ou un log pour chacune.","Rejouer ces étapes.","Vérifier qu’elles sont maintenant vues.","Noter le gain."],d:"3 angles morts comblés et revérifiés."},
+ {o:"Préparer la forme utilisée en clinique.",s:["Définir le scénario (ransomware) et ses objectifs.","Écrire la chronologie et les « injects » (événements envoyés aux participants).","Attribuer les rôles (direction, soignants, IT).","Prévoir les questions de décision.","Mettre en page l’exercice."],d:"Un exercice de crise prêt à animer."},
+ {o:"Livrer comme un professionnel.",s:["Rédiger un rapport : chemin, étapes, impact simulé, preuves.","Ajouter un plan de détection priorisé.","Écrire une synthèse pour des non-techniciens.","Nettoyer le labo (comptes, tâches, fichiers témoins).","Archiver l’ensemble."],d:"Un rapport clair, un plan de détection, et un labo nettoyé."}
+];
+var LABOPEN={};
 var LB1=[],LB2=[],LB3=[],LBD={},N0=0;
 (function(){
- LABT1.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:200+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 4 h de THM/HTB",n:1,ps:[addk(LB1_0,i)]};reg(it);LB1.push(it);N0++;});
- LABT2.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:300+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 4 h de THM/HTB",n:1,ps:[addk(LB2_0,i)]};reg(it);LB2.push(it);N0++;});
- LABT3.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:400+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · émulation d’adversaire · après les Pro Labs",n:1,ps:[addk("2099-01-01",i)]};reg(it);LB3.push(it);N0++;});
+ LABT1.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:200+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 4 h de THM/HTB · clique pour le détail",n:1,ps:[addk(LB1_0,i)],det:DETA1[i]};reg(it);LB1.push(it);N0++;});
+ LABT2.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:300+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 4 h de THM/HTB · clique pour le détail",n:1,ps:[addk(LB2_0,i)],det:DETA2[i]};reg(it);LB2.push(it);N0++;});
+ LABT3.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:400+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"≈ 4–5 h · émulation d’adversaire · après les Pro Labs · clique pour le détail",n:1,ps:[addk("2099-01-01",i)],det:DETA3[i]};reg(it);LB3.push(it);N0++;});
  PS.push({n:"Labo",a:LB1.concat(LB2,LB3)});
 })();
 var LABO=LB1.concat(LB2,LB3);
@@ -376,10 +461,9 @@ var RULES=[
  "Cours Python (1er janvier – 4 mars), puis cours Go (1er avril – 2 juin) : 1 h par jour, hors des 4 h de labs.",
  "Lecture : la ligne du jour, hors des 4 h de labs. Sur Kindle, vise le pourcentage indiqué.",
  "Après le Capstone : les Pro Labs HTB, Zephyr, Offshore, RastaLabs puis Shinra, sans lire de solution.",
- "Après le dernier Pro Lab : le bloc labo « émulation d’adversaire » (MITRE ATT&CK → Atomic Red Team / Caldera, puis exercice de crise). Simulation sûre, jamais de vrai chiffrement.",
+ "Après le dernier Pro Lab (≈ 30 septembre) : plus de CTF ni de Pro Lab, donc tu passes à 4–5 h par jour sur le bloc labo « émulation d’adversaire » (MITRE ATT&CK → Atomic Red Team / Caldera, puis exercice de crise). Simulation sûre, jamais de vrai chiffrement.",
  "Aucune room ni aucun CTF refait deux fois.",
  "Un sommeil régulier.",
- "Bilan mensuel de 10 minutes : ce que j’ai terminé, retenu, décalé.",
  "Plusieurs rooms ou CTF validés le même jour ? La suite du calendrier avance toute seule.",
  "Du retard ? On décale le planning, on ne cumule pas.",
  "CTF : indice après 2 h, walkthrough après 4 h, et tu notes ce qui t’a bloqué."
@@ -454,7 +538,6 @@ function dayItems(k){
   var i=it.ds?it.ds.indexOf(k):-1;
   out.push({it:it,meta:it.ds&&it.ds.length>1&&i>=0?"Jour "+(i+1)+" sur "+it.ds.length:null});
  });
- if(addk(k,1).slice(0,7)!=k.slice(0,7))(MO[k.slice(0,7)]||[]).forEach(function(it){out.push({it:it,meta:"Fin du mois"})});
  return out;
 }
 function has(it,k){return !!it.ds&&it.ds.indexOf(k)>=0}
@@ -519,6 +602,17 @@ function row(it,o){
  if(paused(it))m=(m?m+" · ":"")+"en pause (examens)";
  if(m)dv.appendChild(el("small","m"+(o.late||(it.due&&it.due<todayK()&&!on(it.id))?" late":""),m));
  if(it.u){var a=el("a","lk","Ouvrir le lien ↗");a.href=it.u;a.target="_blank";a.rel="noopener";dv.appendChild(a)}
+ if(it.det){
+  var cr=el("span","ca"),pan=el("div","det");
+  cr.textContent=(LABOPEN[it.id]?"▾":"▸")+" détail du jour";
+  pan.style.display=LABOPEN[it.id]?"block":"none";
+  pan.appendChild(el("div","dt2","Objectif : "+it.det.o));
+  var ol=el("ol");it.det.s.forEach(function(st){ol.appendChild(el("li","",st))});pan.appendChild(ol);
+  pan.appendChild(el("span","dn","Fini quand : "+it.det.d));
+  cr.onclick=function(e){e.preventDefault();e.stopPropagation();LABOPEN[it.id]=!LABOPEN[it.id];pan.style.display=LABOPEN[it.id]?"block":"none";cr.textContent=(LABOPEN[it.id]?"▾":"▸")+" détail du jour"};
+  pan.onclick=function(e){e.preventDefault();e.stopPropagation()};
+  dv.appendChild(cr);dv.appendChild(pan);
+ }
  l.appendChild(c);l.appendChild(dv);return l;
 }
 function tick(){clearTimeout(rt);rt=setTimeout(render,TAB=="a"?450:120)}
