@@ -142,48 +142,52 @@ var R2=["Breaking Crypto the Simple Way","Length Extension Attacks","Attacking E
 var R3=["Red Team Fundamentals","Red Team Engagements","Red Team Threat Intel","Red Team OPSEC","Intro to C2","Red Team Recon","Weaponization","Password Attacks","Phishing","The Lay of the Land","Enumeration","Windows Privilege Escalation","Windows Local Persistence","Lateral Movement and Pivoting","Data Exfiltration","Windows Internals","Introduction to Windows API","Abusing Windows Internals","Introduction to Antivirus","AV Evasion: Shellcode","Obfuscation Principles","Signature Evasion","Bypassing UAC","Runtime Detection Evasion","Evading Logging and Monitoring","Living Off the Land","Network Security Solutions","Firewalls","Sandbox Evasion"];
 var P=[["THM Junior Penetration Tester",R0],["THM Offensive Pentesting",R1],["THM Web Application Red Teaming",R2],["",null,23],["THM Red Teaming",R3]];
 /* CTF red team : [nom, description, jours prévus, 1 = seulement après la dernière room] */
+/* budget : 4 h par jour pour THM/HTB (lent, prise de notes comprise).
+   3e valeur des CTF = durée estimée en heures ; les jours en découlent (ceil h / 4). */
+var HPD=4;
 var CTF=[
  ["Bases Windows",[
-  ["Ice","Windows · facile, guidé",1],
-  ["Blaster","Windows · facile, guidé",1],
-  ["Anthem","Windows · facile",1],
-  ["Blueprint","Windows · facile",1],
-  ["Lookback","Windows · facile",1],
-  ["Flatline","Windows · facile",1]]],
+  ["Ice","Windows · facile, guidé",3],
+  ["Blaster","Windows · facile, guidé",3],
+  ["Anthem","Windows · facile",4],
+  ["Blueprint","Windows · facile",4],
+  ["Lookback","Windows · facile",4],
+  ["Flatline","Windows · facile",4]]],
  ["Active Directory et Windows, niveau moyen",[
-  ["Attacktive Directory","Active Directory · moyen, semi-guidé",1],
-  ["VulnNet: Roasted","Active Directory · facile",1],
-  ["Soupedecode 01","Active Directory · facile",1],
-  ["VulnNet: Active","Active Directory · moyen",1],
-  ["Services","Active Directory · moyen",1],
-  ["RazorBlack","Active Directory · moyen",1],
-  ["Weasel","Windows · moyen",1],
-  ["Hack Smarter Security","Windows · moyen",1]]],
+  ["Attacktive Directory","Active Directory · moyen, semi-guidé",6],
+  ["VulnNet: Roasted","Active Directory · facile",4],
+  ["Soupedecode 01","Active Directory · facile",4],
+  ["VulnNet: Active","Active Directory · moyen",6],
+  ["Services","Active Directory · moyen",6],
+  ["RazorBlack","Active Directory · moyen",7],
+  ["Weasel","Windows · moyen",6],
+  ["Hack Smarter Security","Windows · moyen",6]]],
  ["Pivoting et machines difficiles",[
-  ["Wreath","Réseau de 3 machines · pivoting et C2, guidé",4],
-  ["Enterprise","Active Directory · difficile",2],
-  ["Reset","Active Directory · difficile",2],
-  ["AD Certificate Templates","Active Directory (certificats) · moyen, guidé",1],
-  ["Ledger","Active Directory (certificats) · difficile",1],
-  ["Year of the Owl","Windows · difficile",2],
-  ["Ra","Active Directory · difficile, série Windcorp 1",2],
-  ["Ra 2","Active Directory · difficile, série Windcorp 2",2],
-  ["Fusion Corp","Active Directory · difficile",2],
-  ["Set","Windows · difficile, série Windcorp 3",2],
-  ["K2","3 machines, Linux puis Active Directory · difficile",4]]],
+  ["Wreath","Réseau de 3 machines · pivoting et C2, guidé",14],
+  ["Enterprise","Active Directory · difficile",7],
+  ["Reset","Active Directory · difficile",7],
+  ["AD Certificate Templates","Active Directory (certificats) · moyen, guidé",5],
+  ["Ledger","Active Directory (certificats) · difficile",7],
+  ["Year of the Owl","Windows · difficile",8],
+  ["Ra","Active Directory · difficile, série Windcorp 1",7],
+  ["Ra 2","Active Directory · difficile, série Windcorp 2",7],
+  ["Fusion Corp","Active Directory · difficile",8],
+  ["Set","Windows · difficile, série Windcorp 3",7],
+  ["K2","3 machines, Linux puis Active Directory · difficile",14]]],
  ["Comme une vraie mission",[
-  ["Holo","Réseau d’entreprise, web et Active Directory · difficile",6],
-  ["Operation Endgame","Active Directory · difficile",2],
-  ["AVenger","Windows avec antivirus actif · moyen",1],
-  ["Stealth","Windows, évasion · moyen",1],
-  ["Red Team Capstone Challenge","Mission red team complète · difficile, 10 h annoncées",8,1]]]
+  ["Holo","Réseau d’entreprise, web et Active Directory · difficile",20],
+  ["Operation Endgame","Active Directory · difficile",7],
+  ["AVenger","Windows avec antivirus actif · moyen",4],
+  ["Stealth","Windows, évasion · moyen",4],
+  ["Red Team Capstone Challenge","Mission red team complète · difficile, compte plusieurs jours",36,1]]]
 ];
-/* Pro Labs HTB, après tous les CTF : [nom, description, flags, étapes d’environ une semaine] */
+/* Pro Labs HTB, après tous les CTF : [nom, description, flags, heures par flag].
+   Les jours en découlent : ceil(flags × h/flag / 4), découpés en étapes d’environ une semaine. */
 var LABS=[
  ["Zephyr","17 machines, Active Directory, deux entreprises reliées",17,4],
- ["Offshore","21 machines, grande entreprise, plusieurs domaines et forêts",38,10],
- ["RastaLabs","15 machines, phishing et antivirus actif",22,5],
- ["Shinra","14 machines, défenseurs (SOC) et EDR actifs, comme une vraie mission",12,7]
+ ["Offshore","21 machines, grande entreprise, plusieurs domaines et forêts",38,4],
+ ["RastaLabs","15 machines, phishing et antivirus actif",22,4],
+ ["Shinra","14 machines, défenseurs (SOC) et EDR actifs, comme une vraie mission",12,5]
 ];
 
 /* ---------- registre des tâches ---------- */
@@ -218,7 +222,7 @@ function byO(a,b){return a.o-b.o||(a.x||0)-(b.x||0)}
  CTF.forEach(function(g){
   g[2]=[];
   g[1].forEach(function(x){
-   var q=x[2],m={id:"ctf-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),k:"mach",o:3,x:MAC.length,t:"CTF : "+x[0],b:x[1],end:!!x[3],n:q,ps:[]},i;
+   var h=x[2],q=Math.max(1,Math.ceil(h/HPD)),m={id:"ctf-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),k:"mach",o:3,x:MAC.length,t:"CTF : "+x[0],b:x[1]+" · ≈ "+h+" h",end:!!x[3],n:q,ps:[]},i;
    for(i=0;i<q;i++)m.ps.push(nc());
    reg(m);MAC.push(m);g[2].push(m);
   });
@@ -226,11 +230,13 @@ function byO(a,b){return a.o-b.o||(a.x||0)-(b.x||0)}
  PS.push({n:"CTF red team",a:MAC});
  /* Pro Labs : tous les jours, par étapes ; la 1re s’arrête au dimanche pour caler les suivantes du lundi au dimanche */
  LABS.forEach(function(g){
-  var a=g[4]=[],e,i,q,m;
-  for(e=1;e<=g[3];e++){
-   q=PRO.length?7:7-(D(c).getUTCDay()+6)%7;
-   m={id:"lab-"+g[0].toLowerCase()+"-"+e,k:"oscp",o:4,x:PRO.length,t:g[0]+" · étape "+e+" sur "+g[3],
-      s:"Objectif : "+(e==g[3]?"les "+g[2]+" flags":"environ "+Math.round(g[2]*e/g[3])+" flags sur "+g[2])+(e==1?" · "+g[1]:"")+(PRO.length?"":" · prends l’abonnement HTB PRO à ce moment-là, pas avant"),n:q,ps:[]};
+  var a=g[4]=[],flags=g[2],hpf=g[3],tot=Math.max(1,Math.ceil(flags*hpf/HPD)),
+      chunks=[],rem=tot,first=(PRO.length===0),e,i,q,m,cum=0,fc;
+  while(rem>0){q=(chunks.length===0&&first)?7-(D(c).getUTCDay()+6)%7:7;if(q>rem)q=rem;chunks.push(q);rem-=q}
+  for(e=0;e<chunks.length;e++){
+   q=chunks[e];cum+=q;fc=(e===chunks.length-1)?flags:Math.round(flags*cum/tot);
+   m={id:"lab-"+g[0].toLowerCase()+"-"+(e+1),k:"oscp",o:4,x:PRO.length,t:g[0]+" · étape "+(e+1)+" sur "+chunks.length,
+      s:"Objectif : "+(e===chunks.length-1?"les "+flags+" flags":"≈ "+fc+" flags sur "+flags)+(e===0?" · "+g[1]+" · ≈ "+(flags*hpf)+" h en tout":"")+(PRO.length===0?" · prends l’abonnement HTB PRO à ce moment-là, pas avant":""),n:q,ps:[]};
    for(i=0;i<q;i++){m.ps.push(c);c=addk(c,1)}
    reg(m);PRO.push(m);a.push(m);
   }
@@ -244,7 +250,7 @@ function byO(a,b){return a.o-b.o||(a.x||0)-(b.x||0)}
  for(m="2027-01";m<="2027-12";m=nextM(m))aM(m,{id:"bm"+m,k:"j",o:20,t:"Bilan mensuel (10 min)",s:"Ce que j’ai terminé, ce que j’ai retenu, ce que je décale."});
 })();
 
-/* lecture : pages par jour, dates fixes (hors des 3 h de THM / HTB) */
+/* lecture : pages par jour, dates fixes (hors des 4 h de THM / HTB) */
 (function(){
  var L=[
   {t:"Bourbon · Cybersécurité offensive",p:261,pd:5,from:"2027-01-01",note:"concepts, à relier à THM · pendant le cours Python"},
@@ -266,7 +272,7 @@ function byO(a,b){return a.o-b.o||(a.x||0)-(b.x||0)}
  LIV=L;
 })();
 
-/* cours Python (artifact séparé) : 63 jours d’1 h, hors des 3 h de labs */
+/* cours Python (artifact séparé) : 63 jours d’1 h, hors des 4 h de labs */
 var PYU="https://claude.ai/artifact/23WMMfft3ZmEsYJZCCnarv";
 var PYT=["La grande image","Variables et calculs","Construire des phrases","Lire ce que l’on tape","Premier choix","Plusieurs chemins","Révision de la semaine 1",
  "Répéter avec for","Répéter avec while","Tourner jusqu’à stop","Fouiller dans un texte","Les listes","Découper un texte","Révision de la semaine 2",
@@ -286,7 +292,7 @@ var PYC=[],YCD={};
  PS.push({n:"Cours Python",a:PYC});
 })();
 
-/* cours Go (artifact séparé) : 63 jours d’1 h, du 1er avril au 2 juin, hors des 3 h de labs */
+/* cours Go (artifact séparé) : 63 jours d’1 h, du 1er avril au 2 juin, hors des 4 h de labs */
 var GOU="https://claude.ai/artifact/UQtgZqRsNVPs5jgK1Uc1wP",GO0="2027-04-01";
 var GOT=["La grande image","Des boîtes et des types","Construire des phrases","Lire ce que l’on tape","Premier choix","Plusieurs chemins","Révision de la semaine 1",
  "Compter avec for","Tant que…","Tourner jusqu’à stop","Lettre par lettre","Les slices","Découper un texte","Révision de la semaine 2",
@@ -306,7 +312,7 @@ var GOC=[],GCD={};
  PS.push({n:"Cours Go",a:GOC});
 })();
 
-/* labo · 1 h (hors des 3 h de THM/HTB) : créneaux libres entre les cours.
+/* labo · 1 h (hors des 4 h de THM/HTB) : créneaux libres entre les cours.
    bloc 1 réseau & AD à partir du 5 mars, bloc 2 cloud & santé à partir du 3 juin. */
 var LB1_0="2027-03-05",LB2_0="2027-06-03";
 var LABT1=["Proxmox : installer l’hyperviseur","Proxmox : ponts et réseaux virtuels","OPNsense : poser le pare-feu",
@@ -330,13 +336,24 @@ var LABT2=["Tenant M365 E5 : ouvrir l’abonnement","Entra ID : créer utilisate
  "CI-SIS : l’interopérabilité","CERT Santé : s’abonner à la veille","Liste d’exclusions : ce qu’on ne touche jamais",
  "Biomédical : ressources AFIB / Apssis","Schéma réseau de ta mini-clinique","Page : « où sont les données, qui y accède »",
  "Bilan santé : ce qui change en clinique"];
-var LB1=[],LB2=[],LBD={},N0=0;
+/* bloc 3 · émulation d’adversaire (ransomware, sûr) : calé automatiquement après le dernier Pro Lab.
+   Pas de date fixe (ps très lointaine) ; le placement dans plan() le pose juste après les Pro Labs. */
+var LABT3=["MITRE ATT&CK : lire la matrice, tactiques et techniques","Choisir un groupe ransomware et étudier sa fiche ATT&CK",
+ "Traduire ses techniques en plan d’émulation","Installer Atomic Red Team dans ton labo",
+ "Rejouer des tests atomiques : accès initial","Rejouer : déplacement latéral",
+ "Rejouer : élévation de privilèges et persistance","Installer Caldera (serveur + agents)",
+ "Construire une opération Caldera","Enchaîner l’opération de bout en bout (sans chiffrement réel)",
+ "Simuler l’étape finale (un fichier témoin, pas de vrai chiffrement)","Côté défense : ce que Sysmon / Wazuh ont vu",
+ "Purple team : améliorer la détection","Écrire un scénario d’exercice de crise (injects, rôles, chronologie)",
+ "Bilan : rapport + plan de détection"];
+var LB1=[],LB2=[],LB3=[],LBD={},N0=0;
 (function(){
- LABT1.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:200+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 3 h de THM/HTB",n:1,ps:[addk(LB1_0,i)]};reg(it);LB1.push(it);N0++;});
- LABT2.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:300+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 3 h de THM/HTB",n:1,ps:[addk(LB2_0,i)]};reg(it);LB2.push(it);N0++;});
- PS.push({n:"Labo",a:LB1.concat(LB2)});
+ LABT1.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:200+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 4 h de THM/HTB",n:1,ps:[addk(LB1_0,i)]};reg(it);LB1.push(it);N0++;});
+ LABT2.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:300+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 4 h de THM/HTB",n:1,ps:[addk(LB2_0,i)]};reg(it);LB2.push(it);N0++;});
+ LABT3.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:400+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · émulation d’adversaire · après les Pro Labs",n:1,ps:[addk("2099-01-01",i)]};reg(it);LB3.push(it);N0++;});
+ PS.push({n:"Labo",a:LB1.concat(LB2,LB3)});
 })();
-var LABO=LB1.concat(LB2);
+var LABO=LB1.concat(LB2,LB3);
 
 /* ---------- jalons ---------- */
 var GR=[];
@@ -352,11 +369,14 @@ GR.forEach(function(g){
 var HT=[];
 GR.forEach(function(g){if(g.htb)g.i.forEach(function(it){HT.push(it)})});
 var RULES=[
- "Du lundi au vendredi : une room par jour, dans l’ordre des parcours.",
+ "Budget : 4 h par jour pour THM/HTB, prise de notes comprise (le Python, le Go et la lecture sont en plus).",
+ "Tu es libre d’enchaîner plusieurs rooms, CTF ou flags dans tes 4 h : les durées affichées (≈ x h) t’aident à voir si ça tient.",
+ "Du lundi au vendredi : les rooms des parcours, dans l’ordre. Une room tient largement dans 4 h.",
  "Samedi et dimanche : les CTF red team, dans l’ordre de la liste. Une fois les parcours finis : tous les jours.",
- "Cours Python (1er janvier – 4 mars), puis cours Go (1er avril – 2 juin) : 1 h par jour, hors des 3 h de labs.",
- "Lecture : la ligne du jour, hors des 3 h de labs. Sur Kindle, vise le pourcentage indiqué.",
+ "Cours Python (1er janvier – 4 mars), puis cours Go (1er avril – 2 juin) : 1 h par jour, hors des 4 h de labs.",
+ "Lecture : la ligne du jour, hors des 4 h de labs. Sur Kindle, vise le pourcentage indiqué.",
  "Après le Capstone : les Pro Labs HTB, Zephyr, Offshore, RastaLabs puis Shinra, sans lire de solution.",
+ "Après le dernier Pro Lab : le bloc labo « émulation d’adversaire » (MITRE ATT&CK → Atomic Red Team / Caldera, puis exercice de crise). Simulation sûre, jamais de vrai chiffrement.",
  "Aucune room ni aucun CTF refait deux fois.",
  "Un sommeil régulier.",
  "Bilan mensuel de 10 minutes : ce que j’ai terminé, retenu, décalé.",
@@ -410,7 +430,9 @@ function plan(){
  });
  CFIN="";MAC.forEach(function(it){if(it.e>CFIN)CFIN=it.e});
  place(PRO,k,function(){return true},CFIN);
- [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD],[GOC,GCD],[LB1,LBD],[LB2,LBD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
+ var PFIN="";PRO.forEach(function(it){if(it.e>PFIN)PFIN=it.e});
+ place(LB3,k,function(){return true},PFIN);
+ [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD],[GOC,GCD],[LB1,LBD],[LB2,LBD],[LB3,LBD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
  WEEKS.length=0;
  [DAY,SQD,MCD,PCD,YCD,GCD,LBD].forEach(function(o){for(x in o)set[mon(x)]=1});
  for(x in WK)set[x]=1;
@@ -764,7 +786,7 @@ function sync(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();sync()}});
 window.addEventListener("online",sync);
-window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,LABO:LABO,LB1:LB1,LB2:LB2,render:render,proj:proj,weekItems:weekItems,dayItems:dayItems,DAYS:DAYS,go:go};
+window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,LABO:LABO,LB1:LB1,LB2:LB2,LB3:LB3,render:render,proj:proj,weekItems:weekItems,dayItems:dayItems,DAYS:DAYS,go:go};
 render();sync();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
