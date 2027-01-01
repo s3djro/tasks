@@ -482,7 +482,7 @@ function after(a,k){
  for(i=0;i<a.length;i++)if(on(a[i].id)){x=lkey(S[a[i].id].t);if(x>k)x=k;if(x>m)m=x}
  m=m?addk(m,1):START;return m<START?START:m;
 }
-function place(list,k,ok,min){
+function place(list,k,ok,min,roll){
  var c=after(list,k),first=true;
  if(min&&c<=min)c=addk(min,1);
  function nx(){while(!ok(c))c=addk(c,1);var r=c;c=addk(c,1);return r}
@@ -496,7 +496,7 @@ function place(list,k,ok,min){
    while(a.length<it.n)a.push(nx());
    if(first)while(a[a.length-1]<k){a.shift();a.push(nx())}
    first=false;
-   it.ds=a.map(function(x,i){return x<it.ps[i]?x:it.ps[i]});
+   it.ds=roll?a:a.map(function(x,i){return x<it.ps[i]?x:it.ps[i]});
   }
   it.d=it.ds[0];it.e=it.ds[it.ds.length-1];
  });
@@ -504,14 +504,14 @@ function place(list,k,ok,min){
 /* rooms : empilées dans 4 h par jour ouvré, à partir du jour suivant la dernière validation,
    sans jamais dépasser la date prévue au départ (calendrier dynamique). */
 function placeRooms(k){
- var cur=after(SEQ,k),day,load=0,i,it,asn,pl;
+ var cur=after(SEQ,k),day,load=0,i,it;
  if(cur<k)cur=k;
  day=cur;while(!work(day))day=addk(day,1);
  for(i=0;i<SEQ.length;i++){it=SEQ[i];
   if(on(it.id)){it.ds=[vday(it,k)];}
   else{
    if(load>0&&load+it.hh>HPD){do{day=addk(day,1)}while(!work(day));load=0;}
-   asn=day;pl=it.ps[0];it.ds=[asn<pl?asn:pl];load+=it.hh;
+   it.ds=[day];load+=it.hh;
   }
   it.d=it.ds[0];it.e=it.ds[it.ds.length-1];
  }
@@ -525,14 +525,14 @@ function plan(){
  place(LB2,k,function(){return true},addk(LB2_0,-1));
  placeRooms(k);
  FIN="";SEQ.forEach(function(it){if(it.e>FIN)FIN=it.e});
- place(MAC,k,function(c){return !work(c)||c>FIN});
+ place(MAC,k,function(c){return !work(c)||c>FIN},null,1);
  MAC.forEach(function(it){
   var we={},n=0,wd=true;
   it.ds.forEach(function(c){if(work(c))wd=false;c=mon(c);if(!we[c]){we[c]=1;n++}});
   it.s=it.b+(it.n<2||on(it.id)?"":" · prévu sur "+(!wd?it.n+" jours":n>1?n+" week-ends":"1 week-end"));
  });
  CFIN="";MAC.forEach(function(it){if(it.e>CFIN)CFIN=it.e});
- place(PRO,k,function(){return true},CFIN);
+ place(PRO,k,function(){return true},CFIN,1);
  var PFIN="";PRO.forEach(function(it){if(it.e>PFIN)PFIN=it.e});
  place(LB3,k,function(){return true},PFIN);
  [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD],[GOC,GCD],[LB1,LBD],[LB2,LBD],[LB3,LBD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
