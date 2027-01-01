@@ -91,14 +91,13 @@ details.me>summary{padding:10px 12px;font-weight:600;font-size:.95rem;cursor:poi
 <header><h1 id="h1">Parcours THM</h1><p class="sub" id="sb"></p><p class="st" id="st">Synchronisation désactivée</p></header>
 <main id="v"></main>
 <nav id="nv">
-<button type="button" data-t="a"><b>🏠</b>Aujourd’hui</button>
 <button type="button" data-t="w"><b>📅</b>Jours</button>
 <button type="button" data-t="j"><b>🎯</b>Jalons</button>
 <button type="button" data-t="p"><b>⚙️</b>Plus</button>
 </nav>
 <script>
 (function(){
-var KEY="oscp26c",DESC="suivi-oscp-2026",OSTART="2026-11-23",START="2027-01-01",S={},T="",G="",busy=false,timer=null,rt=null,TAB="a",OPEN={},INIT=false,SOONALL=false,STAT="Synchronisation désactivée";
+var KEY="oscp26c",DESC="suivi-oscp-2026",OSTART="2026-11-23",START="2027-01-01",S={},T="",G="",busy=false,timer=null,rt=null,TAB="w",OPEN={},INIT=false,SOONALL=false,STAT="Synchronisation désactivée";
 try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}
 try{T=localStorage.getItem(KEY+"t")||"";G=localStorage.getItem(KEY+"g")||""}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -640,7 +639,7 @@ function row(it,o){
  }
  l.appendChild(c);l.appendChild(dv);return l;
 }
-function tick(){clearTimeout(rt);rt=setTimeout(render,TAB=="a"?450:120)}
+function tick(){clearTimeout(rt);rt=setTimeout(render,120)}
 
 function lagText(k){
  var before=0,i,done=cntOn(SEQ),late,ahead=0,pr=proj(k),nx=nextU(SEQ),c,parts=[];
@@ -862,7 +861,7 @@ function render(force){
  var y=window.pageYOffset,v=document.getElementById("v"),n,i,bs;
  if(force!==true&&TAB=="p"&&document.activeElement&&document.activeElement.id=="tok")return;
  plan();
- n=TAB=="a"?todayView():TAB=="w"?daysView():TAB=="j"?milesView():plusView();
+ n=TAB=="j"?milesView():TAB=="p"?plusView():daysView();
  v.textContent="";v.appendChild(n);
  bs=document.querySelectorAll("#nv button");
  for(i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute("data-t")==TAB?"on":"";
@@ -910,6 +909,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden){ren
 window.addEventListener("online",sync);
 window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,LABO:LABO,LB1:LB1,LB2:LB2,LB3:LB3,render:render,proj:proj,weekItems:weekItems,dayItems:dayItems,DAYS:DAYS,go:go};
 render();sync();
+(function(){var c=document.querySelector("details.cur");if(c&&c.scrollIntoView)c.scrollIntoView()})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 </script>
