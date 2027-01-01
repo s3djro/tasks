@@ -48,6 +48,7 @@ input:checked+div b{text-decoration:line-through}
 label.pz{opacity:.45}
 a.lk{display:inline-block;margin-top:3px;font-size:.82rem;color:var(--ac);text-decoration:none}
 .k-thm{--kc:var(--c-thm)}.k-mach{--kc:var(--c-mach)}.k-code{--kc:var(--c-code)}.k-pi{--kc:var(--c-pi)}.k-go{--kc:var(--c-maths)}
+.k-labo{--kc:var(--c-oscp)}
 .k-misc{--kc:var(--c-misc)}.k-oscp{--kc:var(--c-oscp)}.k-asm{--kc:var(--c-asm)}.k-j{--kc:var(--c-j)}
 .bar{height:8px;background:var(--bd);border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .25s}
@@ -305,6 +306,38 @@ var GOC=[],GCD={};
  PS.push({n:"Cours Go",a:GOC});
 })();
 
+/* labo · 1 h (hors des 3 h de THM/HTB) : créneaux libres entre les cours.
+   bloc 1 réseau & AD à partir du 5 mars, bloc 2 cloud & santé à partir du 3 juin. */
+var LB1_0="2027-03-05",LB2_0="2027-06-03";
+var LABT1=["Proxmox : installer l’hyperviseur","Proxmox : ponts et réseaux virtuels","OPNsense : poser le pare-feu",
+ "VLAN : séparer admin, serveurs, invités","Règles de pare-feu : qui parle à qui","VPN : l’accès distant à ton labo",
+ "Wi-Fi : un réseau invités isolé","DNS et DHCP internes","Ludus : installer l’outil","Ludus : déployer GOAD-Light",
+ "Active Directory : installer un contrôleur de domaine","AD : utilisateurs, groupes, unités","AD : stratégies de groupe (GPO)",
+ "AD : partages et droits","AD : les certificats (ADCS), découverte","Supervision : installer Sysmon",
+ "Supervision : brancher Wazuh ou ELK","Cartographier ton réseau (schéma)","Sauvegardes et instantanés",
+ "Durcir ton poste d’attaque","Bilan : schéma réseau + « qui parle à quoi »"];
+var LABT2=["Tenant M365 E5 : ouvrir l’abonnement","Entra ID : créer utilisateurs et groupes","Entra Connect : synchroniser ton AD local",
+ "Accès conditionnel : premières règles","MFA et méthodes d’authentification","Intune : inscrire un poste",
+ "Defender (Office / Endpoint) : activer","Microsoft Learn : module identité","Microsoft Learn : module sécurité M365",
+ "Entra : rôles et privilèges","Applications et service principals","Permissions Graph : comprendre",
+ "EntraGoat : installer dans un tenant de test","EntraGoat : scénario propriété de service principal","EntraGoat : scénario permissions Graph",
+ "Pwned Labs : recon Azure → foothold","Pwned Labs : blob storage → accès initial","Pwned Labs : phishing → accès hybride",
+ "Tracer le chemin AD local → M365","Les réglages qui protègent ce chemin","Notes : carte de l’identité hybride",
+ "Bilan cloud : « d’un compte local à M365 »","Segmenter : admin / imagerie / DPI / invités","Orthanc : installer le serveur d’imagerie",
+ "DICOM : format et échanges","OpenEMR : installer le dossier patient","HL7 / FHIR : les bases des échanges",
+ "Où sont les données patients ? (cartographie)","Qui y accède ? (droits et comptes)","Cloisonner imagerie et administratif",
+ "Télémaintenance : le risque, comment l’encadrer","PGSSI-S : lire les référentiels clés","HDS : l’hébergement des données de santé",
+ "CI-SIS : l’interopérabilité","CERT Santé : s’abonner à la veille","Liste d’exclusions : ce qu’on ne touche jamais",
+ "Biomédical : ressources AFIB / Apssis","Schéma réseau de ta mini-clinique","Page : « où sont les données, qui y accède »",
+ "Bilan santé : ce qui change en clinique"];
+var LB1=[],LB2=[],LBD={},N0=0;
+(function(){
+ LABT1.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:200+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 3 h de THM/HTB",n:1,ps:[addk(LB1_0,i)]};reg(it);LB1.push(it);N0++;});
+ LABT2.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:300+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 3 h de THM/HTB",n:1,ps:[addk(LB2_0,i)]};reg(it);LB2.push(it);N0++;});
+ PS.push({n:"Labo",a:LB1.concat(LB2)});
+})();
+var LABO=LB1.concat(LB2);
+
 /* ---------- jalons ---------- */
 var GR=[];
 GR.forEach(function(g){
@@ -362,9 +395,11 @@ function place(list,k,ok,min){
 }
 function plan(){
  var k=todayK(),set={},x;
- [SQD,MCD,PCD,YCD,GCD].forEach(function(o){for(x in o)delete o[x]});
+ [SQD,MCD,PCD,YCD,GCD,LBD].forEach(function(o){for(x in o)delete o[x]});
  place(PYC,k,function(){return true});
  place(GOC,k,function(){return true},addk(GO0,-1));
+ place(LB1,k,function(){return true},addk(LB1_0,-1));
+ place(LB2,k,function(){return true},addk(LB2_0,-1));
  place(SEQ,k,work);
  FIN="";SEQ.forEach(function(it){if(it.e>FIN)FIN=it.e});
  place(MAC,k,function(c){return !work(c)||c>FIN});
@@ -375,15 +410,15 @@ function plan(){
  });
  CFIN="";MAC.forEach(function(it){if(it.e>CFIN)CFIN=it.e});
  place(PRO,k,function(){return true},CFIN);
- [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD],[GOC,GCD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
+ [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD],[GOC,GCD],[LB1,LBD],[LB2,LBD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
  WEEKS.length=0;
- [DAY,SQD,MCD,PCD,YCD,GCD].forEach(function(o){for(x in o)set[mon(x)]=1});
+ [DAY,SQD,MCD,PCD,YCD,GCD,LBD].forEach(function(o){for(x in o)set[mon(x)]=1});
  for(x in WK)set[x]=1;
  for(x in set)WEEKS.push(x);
  WEEKS.sort();
  /* jours : tous ceux qui ont quelque chose de prévu, et les fins de mois (bilan) */
  DAYS.length=0;set={};
- [DAY,SQD,MCD,PCD,YCD,GCD].forEach(function(o){for(x in o)if(x>=START)set[x]=1});
+ [DAY,SQD,MCD,PCD,YCD,GCD,LBD].forEach(function(o){for(x in o)if(x>=START)set[x]=1});
  for(x in WK)if(x>=START)set[x]=1;
  for(x in MO)set[addk(nextM(x)+"-01",-1)]=1;
  for(x in set)DAYS.push(x);
@@ -392,7 +427,7 @@ function plan(){
 function dayItems(k){
  var out=[],a;
  if(k==mon(k))(WK[k]||[]).slice().sort(byO).forEach(function(it){out.push({it:it,meta:"Cette semaine"})});
- a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[],GCD[k]||[]).sort(byO);
+ a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[],GCD[k]||[],LBD[k]||[]).sort(byO);
  a.forEach(function(it){
   var i=it.ds?it.ds.indexOf(k):-1;
   out.push({it:it,meta:it.ds&&it.ds.length>1&&i>=0?"Jour "+(i+1)+" sur "+it.ds.length:null});
@@ -406,7 +441,7 @@ function weekItems(m){
  (WK[m]||[]).slice().sort(byO).forEach(function(it){out.push({it:it,pre:""})});
  for(i=0;i<7;i++){
   k=addk(m,i);
-  a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[],GCD[k]||[]).sort(byO);
+  a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[],GCD[k]||[],LBD[k]||[]).sort(byO);
   a.forEach(function(it){
    if(i>0&&has(it,addk(k,-1)))return;
    var j=i;while(j<6&&has(it,addk(m,j+1)))j++;
@@ -523,6 +558,12 @@ function todayView(){
  if(!pre&&k>=GO0&&(mx=nextU(GOC))){
   c=card("Cours Go · 1 h",cntOn(GOC)+" / "+GOC.length);
   c.ls.appendChild(row(mx,{meta:mx.d==k?"Prévu aujourd’hui":mx.d<k?"Prévu le "+lab(mx.d)+" · en retard":"Prévu le "+lab(mx.d)+" · fais-le aujourd’hui pour avancer le calendrier",late:mx.d<k}));
+  v.appendChild(c);
+ }
+ /* labo : à partir du 5 mars, dans les créneaux libres entre les cours */
+ if(!pre&&k>=LB1_0&&(mx=nextU(LABO))){
+  c=card("Labo · 1 h",cntOn(LABO)+" / "+LABO.length);
+  c.ls.appendChild(row(mx,{meta:mx.d==k?"Prévu aujourd’hui":mx.d<k?"Prévu le "+lab(mx.d)+" · en retard":"Prévu le "+lab(mx.d),late:mx.d<k}));
   v.appendChild(c);
  }
  /* Pro Labs : quand toutes les rooms et tous les CTF sont faits */
@@ -723,7 +764,7 @@ function sync(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();sync()}});
 window.addEventListener("online",sync);
-window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,render:render,proj:proj,weekItems:weekItems,dayItems:dayItems,DAYS:DAYS,go:go};
+window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,LABO:LABO,LB1:LB1,LB2:LB2,render:render,proj:proj,weekItems:weekItems,dayItems:dayItems,DAYS:DAYS,go:go};
 render();sync();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
