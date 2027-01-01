@@ -204,17 +204,18 @@ function aW(m,it){it.w=m;reg(it);(WK[m]=WK[m]||[]).push(it)}
 function aM(m,it){it.mo=m;reg(it);(MO[m]=MO[m]||[]).push(it)}
 function byO(a,b){return a.o-b.o||(a.x||0)-(b.x||0)}
 
-/* rooms THM : 1 par jour, du lundi au vendredi (identifiants = anciennes dates, pour garder les cases cochées) */
+/* rooms THM : du lundi au vendredi. Les rooms « concept » se font à 2 par jour (≈ 2 h),
+   les machines pratiques à 1 par jour (≈ 4 h). Identifiants = anciennes dates (cases cochées conservées). */
+function roomH(t){return(/^Machine\s*:/.test(t)||/buffer overflow/i.test(t))?4:2;}
 (function(){
- var d=D(OSTART),p=0,n=0,k,w,ph,tot,t,s,it,nd=START;
- function nw(){while(!work(nd))nd=addk(nd,1);var r=nd;nd=addk(nd,1);return r}
+ var d=D(OSTART),p=0,n=0,k,w,ph,tot,t,s,it;
  while(p<P.length){
   k=iso(d);w=d.getUTCDay();
   if(w>0&&w<6&&!H[k]){
    n++;ph=P[p];tot=ph[1]?ph[1].length:ph[2];
    if(ph[1]&&!(p==0&&n<=3)){
     t=ph[1][n-1];s=ph[0]+" · "+n+" sur "+tot;
-    it={id:k,k:"thm",o:0,x:SEQ.length,t:t,s:s,n:1,ps:[nw()]};reg(it);SEQ.push(it);
+    it={id:k,k:"thm",o:0,x:SEQ.length,t:t,s:s,n:1,hh:roomH(t),ps:[]};reg(it);SEQ.push(it);
     if(!PS[p])PS[p]={n:ph[0],a:[]};
     PS[p].a.push(it);
    }
@@ -222,6 +223,9 @@ function byO(a,b){return a.o-b.o||(a.x||0)-(b.x||0)}
   }
   d.setUTCDate(d.getUTCDate()+1);
  }
+ /* dates prévues au départ : on empile les rooms dans 4 h par jour ouvré */
+ (function(){var day=START,load=0,i,r;while(!work(day))day=addk(day,1);
+  for(i=0;i<SEQ.length;i++){r=SEQ[i];if(load>0&&load+r.hh>HPD){do{day=addk(day,1)}while(!work(day));load=0}r.ps=[day];load+=r.hh;}})();
  /* CTF : le week-end, puis tous les jours après la dernière room */
  var c=START,fin=SEQ[SEQ.length-1].ps[0];
  function nc(){while(work(c)&&c<=fin)c=addk(c,1);var r=c;c=addk(c,1);return r}
@@ -456,7 +460,7 @@ GR.forEach(function(g){if(g.htb)g.i.forEach(function(it){HT.push(it)})});
 var RULES=[
  "Budget : 4 h par jour pour THM/HTB, prise de notes comprise (le Python, le Go et la lecture sont en plus).",
  "Tu es libre d’enchaîner plusieurs rooms, CTF ou flags dans tes 4 h : les durées affichées (≈ x h) t’aident à voir si ça tient.",
- "Du lundi au vendredi : les rooms des parcours, dans l’ordre. Une room tient largement dans 4 h.",
+ "Du lundi au vendredi : les rooms des parcours, dans l’ordre. Les rooms « concept » (≈ 2 h) se font à 2 par jour, les machines pratiques (≈ 4 h) à 1 par jour.",
  "Samedi et dimanche : les CTF red team, dans l’ordre de la liste. Une fois les parcours finis : tous les jours.",
  "Cours Python (1er janvier – 4 mars), puis cours Go (1er avril – 2 juin) : 1 h par jour, hors des 4 h de labs.",
  "Lecture : la ligne du jour, hors des 4 h de labs. Sur Kindle, vise le pourcentage indiqué.",
@@ -497,6 +501,21 @@ function place(list,k,ok,min){
   it.d=it.ds[0];it.e=it.ds[it.ds.length-1];
  });
 }
+/* rooms : empilées dans 4 h par jour ouvré, à partir du jour suivant la dernière validation,
+   sans jamais dépasser la date prévue au départ (calendrier dynamique). */
+function placeRooms(k){
+ var cur=after(SEQ,k),day,load=0,i,it,asn,pl;
+ if(cur<k)cur=k;
+ day=cur;while(!work(day))day=addk(day,1);
+ for(i=0;i<SEQ.length;i++){it=SEQ[i];
+  if(on(it.id)){it.ds=[vday(it,k)];}
+  else{
+   if(load>0&&load+it.hh>HPD){do{day=addk(day,1)}while(!work(day));load=0;}
+   asn=day;pl=it.ps[0];it.ds=[asn<pl?asn:pl];load+=it.hh;
+  }
+  it.d=it.ds[0];it.e=it.ds[it.ds.length-1];
+ }
+}
 function plan(){
  var k=todayK(),set={},x;
  [SQD,MCD,PCD,YCD,GCD,LBD].forEach(function(o){for(x in o)delete o[x]});
@@ -504,7 +523,7 @@ function plan(){
  place(GOC,k,function(){return true},addk(GO0,-1));
  place(LB1,k,function(){return true},addk(LB1_0,-1));
  place(LB2,k,function(){return true},addk(LB2_0,-1));
- place(SEQ,k,work);
+ placeRooms(k);
  FIN="";SEQ.forEach(function(it){if(it.e>FIN)FIN=it.e});
  place(MAC,k,function(c){return !work(c)||c>FIN});
  MAC.forEach(function(it){
@@ -561,14 +580,20 @@ function nextU(a){var i;for(i=0;i<a.length;i++)if(!on(a[i].id))return a[i];retur
 function work(k){var w=D(k).getUTCDay();return w>0&&w<6}
 function tickedToday(k){var n=0,i,s;for(i=0;i<SEQ.length;i++){s=S[SEQ[i].id];if(s&&s.v&&lkey(s.t)==k)n++}return n}
 function proj(k){
- var rem=SEQ.length-cntOn(SEQ),d,first,used,av,g=0;
- if(rem<=0)return null;
- first=k>=START;d=first?k:START;used=first?tickedToday(k):0;
- while(g++<800){
-  if(work(d)){av=first?(used>=1?0:1):1;rem-=av;if(rem<=0)return d}
-  first=false;d=addk(d,1);
+ var und=[],i,s,d,g=0,usedH=0,avail,load;
+ for(i=0;i<SEQ.length;i++)if(!on(SEQ[i].id))und.push(SEQ[i]);
+ if(!und.length)return null;
+ d=k>=START?k:START;
+ if(k>=START)for(i=0;i<SEQ.length;i++){s=S[SEQ[i].id];if(s&&s.v&&lkey(s.t)==k)usedH+=SEQ[i].hh;}
+ i=0;
+ while(g++<3000&&i<und.length){
+  if(work(d)){
+   avail=HPD-(d==k?usedH:0);
+   if(avail>0){load=0;while(i<und.length){if(load>0&&load+und[i].hh>avail)break;load+=und[i].hh;i++;if(i>=und.length)return d;}}
+  }
+  d=addk(d,1);
  }
- return null;
+ return d;
 }
 
 /* ---------- affichage ---------- */
@@ -645,9 +670,12 @@ function todayView(){
  /* THM : prochaine room non faite (aussi après la date de fin prévue, tant qu’il en reste) */
  sq=!pre&&(!!SQD[k]||(work(k)&&!!nextU(SEQ)));
  if(sq){
-  nx=nextU(SEQ);done=cntOn(SEQ);
-  c=card("THM · room du jour",done+" / "+SEQ.length);
-  if(nx){
+  done=cntOn(SEQ);
+  var today=(SQD[k]||[]).filter(function(it){return !on(it.id)}).sort(byO);
+  c=card("THM · rooms du jour",done+" / "+SEQ.length);
+  if(today.length){
+   today.forEach(function(it){c.ls.appendChild(row(it,{meta:"Prévue aujourd’hui"+(it.hh>=4?" · ≈ 4 h":" · ≈ 2 h")}))});
+  }else if((nx=nextU(SEQ))){
    c.ls.appendChild(row(nx,{meta:nx.d==k?"Prévue aujourd’hui":("Prévue le "+lab(nx.d)+(nx.d<k?" · en retard":" · fais-la aujourd’hui pour avancer le calendrier")),late:nx.d<k}));
   }
   lg=lagText(k);
