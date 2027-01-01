@@ -55,6 +55,7 @@ a.lk{display:inline-block;margin-top:3px;font-size:.82rem;color:var(--ac);text-d
 .r .det ol{margin:0 0 8px;padding-left:20px}
 .r .det li{margin:3px 0;font-size:.9rem}
 .r .det .dn{display:block;color:var(--mu);font-size:.85rem}
+.r .det .dr{margin-bottom:6px;font-size:.85rem}
 .k-misc{--kc:var(--c-misc)}.k-oscp{--kc:var(--c-oscp)}.k-asm{--kc:var(--c-asm)}.k-j{--kc:var(--c-j)}
 .bar{height:8px;background:var(--bd);border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .25s}
@@ -440,15 +441,129 @@ var DETA3=[
  {o:"Préparer la forme utilisée en clinique.",s:["Définir le scénario (ransomware) et ses objectifs.","Écrire la chronologie et les « injects » (événements envoyés aux participants).","Attribuer les rôles (direction, soignants, IT).","Prévoir les questions de décision.","Mettre en page l’exercice."],d:"Un exercice de crise prêt à animer."},
  {o:"Livrer comme un professionnel.",s:["Rédiger un rapport : chemin, étapes, impact simulé, preuves.","Ajouter un plan de détection priorisé.","Écrire une synthèse pour des non-techniciens.","Nettoyer le labo (comptes, tâches, fichiers témoins).","Archiver l’ensemble."],d:"Un rapport clair, un plan de détection, et un labo nettoyé."}
 ];
+/* ressources par jour (affichées dans le détail) */
+var RESA1=[
+ ["Doc Proxmox VE (pve.proxmox.com/wiki)","Tuto d’installation (LearnLinuxTV)"],
+ ["Proxmox VE Network Configuration (wiki)"],
+ ["Doc OPNsense (docs.opnsense.org)","Guide WAN/LAN"],
+ ["OPNsense : VLAN how-to (docs)"],
+ ["OPNsense : Firewall (docs)","Guide d’hygiène ANSSI"],
+ ["OPNsense : WireGuard (docs)"],
+ ["OPNsense : VLAN / captive portal (docs)"],
+ ["OPNsense : Unbound DNS (docs)"],
+ ["docs.ludus.cloud"],
+ ["docs.ludus.cloud (GOAD)","orange-cyberdefense.github.io/GOAD"],
+ ["Microsoft Learn : AD DS","TryHackMe : Active Directory Basics"],
+ ["Microsoft Learn : gérer AD DS"],
+ ["Microsoft Learn : Group Policy"],
+ ["Microsoft Learn : permissions NTFS"],
+ ["The Hacker Recipes (ADCS)","Microsoft Learn : AD CS"],
+ ["Sysmon (Sysinternals)","config SwiftOnSecurity (GitHub)"],
+ ["Doc Wazuh (documentation.wazuh.com)"],
+ ["draw.io"],
+ ["Proxmox Backup (wiki)"],
+ ["kali.org/docs","NetExec, Impacket, BloodHound (docs)"],
+ ["Tes notes"]
+];
+var RESA2=[
+ ["Microsoft 365 admin (learn.microsoft.com)","Essai M365 E5"],
+ ["Microsoft Learn : utilisateurs/groupes Entra"],
+ ["Microsoft Learn : Entra Connect Sync"],
+ ["Microsoft Learn : Conditional Access"],
+ ["Microsoft Learn : méthodes d’authentification"],
+ ["Microsoft Learn : inscription Intune"],
+ ["Microsoft Learn : Defender for Office/Endpoint"],
+ ["Microsoft Learn : parcours identité (SC-300)"],
+ ["Microsoft Learn : sécurité M365 (SC-200)"],
+ ["Microsoft Learn : rôles Entra & PIM"],
+ ["Microsoft Learn : app registrations"],
+ ["Microsoft Graph permissions reference"],
+ ["EntraGoat (github.com/Semperis/EntraGoat)","Blog Semperis"],
+ ["EntraGoat scénario 1 (README)","The Hacker Recipes (Azure)"],
+ ["EntraGoat scénario 2 (README)"],
+ ["Pwned Labs (pwnedlabs.io)"],
+ ["Pwned Labs"],
+ ["Pwned Labs"],
+ ["ROADtools / roadrecon (GitHub)","AADInternals (aadinternals.com)"],
+ ["Microsoft Learn : sécuriser l’identité hybride"],
+ ["Tes schémas"],
+ ["Tes notes"],
+ ["OPNsense : VLAN (docs)","PGSSI-S (cloisonnement)"],
+ ["Orthanc Book (orthanc.uclouvain.be/book)"],
+ ["DICOM standard (dicomstandard.org)","Orthanc Book"],
+ ["OpenEMR docs (open-emr.org/wiki)"],
+ ["HL7 FHIR (hl7.org/fhir)","Intro HL7 v2"],
+ ["Tes schémas"],
+ ["PGSSI-S (identification / habilitation)"],
+ ["ANSSI : cloisonnement réseau"],
+ ["PGSSI-S (accès distants)","ANSSI : accès à distance"],
+ ["PGSSI-S (esante.gouv.fr)"],
+ ["Certification HDS (esante.gouv.fr)"],
+ ["CI-SIS (esante.gouv.fr)"],
+ ["CERT Santé (cyberveille-sante.gouv.fr)"],
+ ["Modèle de règles d’engagement (PTES)"],
+ ["AFIB (afib.asso.fr)","APSSIS (apssis.com)"],
+ ["draw.io"],
+ ["Tes notes"],
+ ["Tes notes"]
+];
+var RESA3=[
+ ["attack.mitre.org","ATT&CK Navigator"],
+ ["ATT&CK Groups (attack.mitre.org/groups)"],
+ ["CTID Adversary Emulation Library (GitHub)"],
+ ["Atomic Red Team (github.com/redcanaryco/atomic-red-team)","Invoke-AtomicRedTeam (wiki)"],
+ ["Atomic Red Team (T1566, T1059)"],
+ ["Atomic Red Team (T1021)"],
+ ["Atomic Red Team (T1547, T1053)"],
+ ["Caldera (caldera.mitre.org)","Doc Caldera (GitHub)"],
+ ["Caldera : adversary profiles (doc)"],
+ ["Caldera : operations (doc)"],
+ ["Atomic Red Team (T1486, en mode témoin)"],
+ ["Ton Wazuh/Sysmon","ATT&CK (data sources)"],
+ ["Sigma rules (github.com/SigmaHQ/sigma)"],
+ ["Kits d’exercice CaRE (esante.gouv.fr)","ANSSI : exercice de crise"],
+ ["Tes notes","Modèle de rapport (PTES)"]
+];
+for(N0=0;N0<RESA1.length;N0++)DETA1[N0].r=RESA1[N0];
+for(N0=0;N0<RESA2.length;N0++)DETA2[N0].r=RESA2[N0];
+for(N0=0;N0<RESA3.length;N0++)DETA3[N0].r=RESA3[N0];
+/* bloc 4 · développement d’implant en Go (labo fermé), en prolongement de l’émulation */
+var LABT4=["Environnement Go offensif","Révisions Go pour l’outillage","Ce qu’est un implant / beacon",
+ "Lire un agent open-source (Go)","Maldev : fondamentaux","Appeler l’API Windows depuis Go",
+ "Serveur C2 minimal (partie réseau)","Check-in de l’agent","Exécution de tâches simples",
+ "Messages et robustesse","Voir l’implant côté défense","Chiffrer les communications",
+ "Persistance (module maldev)","Évasion AV/EDR (formation + Evasion Engineering)","Comparer à un C2 pro (Sliver)",
+ "Intégrer à l’émulation","OPSEC et limites légales","Bilan : implant + rapport"];
+var DETA4=[
+ {o:"Avoir de quoi compiler et tester proprement, en vase clos.",s:["Installer Go et VS Code dans une VM dédiée.","Mettre en place la cross-compilation Windows depuis Linux (GOOS=windows, GOARCH=amd64).","Préparer une VM cible Windows 11 à jour, Defender actif, isolée.","Prendre des snapshots « propres » des deux VM."],d:"Tu compiles un binaire Windows « hello world » depuis Linux et tu le lances dans la VM.",r:["Doc Go (go.dev/doc)","Black Hat Go (intro)","Ta VM Windows du bloc 1"]},
+ {o:"Être à l’aise avec le Go utile à l’outillage.",s:["Revoir goroutines, net/http, encoding/json, os/exec.","Relire tes notes du cours Go.","Refaire un petit outil du cours pour te remettre dedans."],d:"Tu réécris un petit outil réseau en Go sans aide.",r:["Black Hat Go (ch. 1-2)","Ton cours Go (artifact)"]},
+ {o:"Poser le cadre conceptuel avant de coder.",s:["Lire la définition d’un C2, d’un agent/beacon, d’un check-in, du jitter et du tasking.","Schématiser l’architecture agent ↔ serveur.","Noter le vocabulaire et le rôle de chaque partie."],d:"Tu expliques le cycle de vie d’un beacon avec un schéma.",r:["ATT&CK (Command and Control)","The C2 Matrix (thec2matrix.com)","Doc Caldera"]},
+ {o:"Apprendre en lisant du code propre et légal.",s:["Lire le code d’un agent open-source en Go, côté boucle de check-in et tasking.","Repérer comment il récupère et exécute une tâche.","Annoter ce que tu comprends, lister ce qui reste flou."],d:"Tu décris, fichier par fichier, comment l’agent communique.",r:["Sliver (github.com/BishopFox/sliver, lecture)","Agent Caldera (GitHub)"]},
+ {o:"Prendre une base structurée de développement d’outils offensifs.",s:["Suivre les premiers modules d’une formation maldev reconnue.","Faire les exercices dans ta VM.","Tenir un carnet des notions clés."],d:"Tu as terminé les modules d’introduction et leurs exercices.",r:["MalDev Academy (maldevacademy.com)","Sektor7 : Malware Development Essentials","Evasion Engineering (ton livre)"]},
+ {o:"Savoir appeler l’API Windows depuis Go, proprement.",s:["Étudier le paquet golang.org/x/sys/windows.","Faire un appel documenté et inoffensif pour comprendre le binding.","Suivre le module correspondant de ta formation maldev."],d:"Tu appelles une fonction de l’API Windows depuis Go et tu expliques chaque paramètre.",r:["golang.org/x/sys/windows (doc)","Black Hat Go (ch. Windows)","MalDev Academy"]},
+ {o:"Écrire le serveur C2 — du réseau pur, côté défenseur de ton propre outil.",s:["Écrire un petit serveur HTTP en Go qui enregistre des agents et distribue des tâches.","Le tester en local dans le labo.","Journaliser les connexions."],d:"Ton serveur accepte un agent de test et lui renvoie une tâche.",r:["net/http (doc Go)","Black Hat Go (ch. serveurs HTTP)"]},
+ {o:"Faire dialoguer l’agent et le serveur.",s:["Côté agent, implémenter un check-in HTTP périodique avec du jitter.","Récupérer une tâche, renvoyer un résultat.","Tester agent ↔ serveur dans le labo."],d:"L’agent se signale régulièrement et reçoit une tâche.",r:["Black Hat Go","Ton serveur du jour 7"]},
+ {o:"Donner des capacités simples et traçables.",s:["Implémenter quelques commandes : exécuter une commande, lister un dossier, envoyer/recevoir un fichier.","Tout tester dans la VM cible.","Noter ce que chaque commande laisse comme trace."],d:"Tu pilotes les commandes de base depuis ton serveur.",r:["os/exec (doc Go)","Black Hat Go"]},
+ {o:"Rendre l’outil fiable.",s:["Structurer les messages en JSON.","Gérer les erreurs, les reconnexions, un identifiant d’agent.","Tester la perte de réseau et la reprise."],d:"L’agent survit à une coupure réseau et reprend son check-in.",r:["encoding/json (doc Go)"]},
+ {o:"Voir ton implant avec les yeux du SOC.",s:["Lancer ton agent sur la VM supervisée (Sysmon/Wazuh).","Repérer ce qu’il génère (processus, réseau, fichiers).","Lister les indicateurs qui le trahissent."],d:"Tu as une liste des traces que ton implant laisse.",r:["Ton labo de supervision (bloc 1)","ATT&CK (data sources)"]},
+ {o:"Protéger le canal de communication.",s:["Ajouter du TLS ou un chiffrement applicatif aux échanges.","Régénérer et retester agent ↔ serveur.","Vérifier sur une capture réseau que le contenu n’est plus lisible."],d:"Le trafic C2 est chiffré et tu le constates dans la capture.",r:["crypto/tls (doc Go)","Black Hat Go"]},
+ {o:"Comprendre comment un implant survit au redémarrage.",s:["Suivre le module « persistance » de ta formation maldev.","Tester une méthode documentée dans ta VM.","Noter comment un défenseur la détecte."],d:"Une méthode de persistance fonctionne dans ta VM et tu sais la repérer.",r:["MalDev Academy / Sektor7 (persistance)","ATT&CK (Persistence)"]},
+ {o:"Comprendre pourquoi un implant est repéré, et les principes d’évasion.",s:["Suivre les modules « évasion » de ta formation maldev.","Lire Evasion Engineering en parallèle.","Tester contre le Defender de ton labo et mesurer le résultat."],d:"Tu expliques pourquoi une version passe ou se fait prendre.",r:["Evasion Engineering (ton livre)","MalDev Academy / Sektor7 (évasion)"]},
+ {o:"Situer ton outil par rapport à un C2 professionnel.",s:["Déployer Sliver dans ton labo.","Comparer ses fonctions aux tiennes.","Choisir 2 améliorations à apporter à ton implant."],d:"Tu listes les écarts entre ton implant et Sliver.",r:["Sliver (doc officielle)"]},
+ {o:"Relier l’implant au bloc émulation.",s:["Utiliser ton implant (ou Sliver) comme agent dans un scénario d’émulation.","Rejouer quelques techniques de ton plan.","Observer la détection côté défense."],d:"Ton implant sert d’agent dans une opération d’émulation complète.",r:["Ton plan d’émulation (bloc 3)","Caldera"]},
+ {o:"Poser le cadre professionnel et sûr.",s:["Écrire les règles d’usage : labo fermé, jamais de vraie cible sans autorisation écrite.","Lister ce qui rendrait un implant trop dangereux à diffuser.","Noter les bonnes pratiques d’OPSEC d’une mission."],d:"Une page de règles d’usage et d’OPSEC pour ton outillage.",r:["Tes règles d’engagement (bloc 2)","PGSSI-S"]},
+ {o:"Clore proprement le projet.",s:["Documenter l’architecture et les capacités de ton implant.","Écrire un rapport technique clair.","Nettoyer le labo.","Lister les prochaines améliorations."],d:"Un rapport technique + un labo propre.",r:["Tes notes","Evasion Engineering"]}
+];
 var LABOPEN={};
-var LB1=[],LB2=[],LB3=[],LBD={},N0=0;
+var LB1=[],LB2=[],LB3=[],LB4=[],LBD={},N0=0;
 (function(){
  LABT1.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:200+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 4 h de THM/HTB · clique pour le détail",n:1,ps:[addk(LB1_0,i)],det:DETA1[i]};reg(it);LB1.push(it);N0++;});
  LABT2.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:300+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 4 h de THM/HTB · clique pour le détail",n:1,ps:[addk(LB2_0,i)],det:DETA2[i]};reg(it);LB2.push(it);N0++;});
  LABT3.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:400+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"≈ 4–5 h · émulation d’adversaire · après les Pro Labs · clique pour le détail",n:1,ps:[addk("2099-01-01",i)],det:DETA3[i]};reg(it);LB3.push(it);N0++;});
- PS.push({n:"Labo",a:LB1.concat(LB2,LB3)});
+ LABT4.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:500+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"≈ 4–5 h · développement d’implant (Go) · labo fermé · clique pour le détail",n:1,ps:[addk("2099-06-01",i)],det:DETA4[i]};reg(it);LB4.push(it);N0++;});
+ PS.push({n:"Labo",a:LB1.concat(LB2,LB3,LB4)});
 })();
-var LABO=LB1.concat(LB2,LB3);
+var LABO=LB1.concat(LB2,LB3,LB4);
 
 /* ---------- jalons ---------- */
 var GR=[];
@@ -471,7 +586,7 @@ var RULES=[
  "Cours Python (1er janvier – 4 mars), puis cours Go (1er avril – 2 juin) : 1 h par jour, hors des 4 h de labs.",
  "Lecture : la ligne du jour, hors des 4 h de labs. Sur Kindle, vise le pourcentage indiqué.",
  "Après le Capstone : les Pro Labs HTB, Zephyr, Offshore, RastaLabs puis Shinra, sans lire de solution.",
- "Après le dernier Pro Lab (≈ 30 septembre) : plus de CTF ni de Pro Lab, donc tu passes à 4–5 h par jour sur le bloc labo « émulation d’adversaire » (MITRE ATT&CK → Atomic Red Team / Caldera, puis exercice de crise). Simulation sûre, jamais de vrai chiffrement.",
+ "Après le dernier Pro Lab : plus de CTF ni de Pro Lab, donc tu passes à 4–5 h par jour sur le labo. D’abord le bloc « émulation d’adversaire » (MITRE ATT&CK → Atomic Red Team / Caldera, puis exercice de crise), puis en prolongement le bloc « développement d’implant en Go » (serveur C2, check-in, évasion via formation maldev et Evasion Engineering). Tout en labo fermé, jamais de vrai chiffrement ni de vraie cible.",
  "Aucune room ni aucun CTF refait deux fois.",
  "Un sommeil régulier.",
  "Plusieurs rooms ou CTF validés le même jour ? La suite du calendrier avance toute seule.",
@@ -541,7 +656,9 @@ function plan(){
  place(PRO,k,function(){return true},CFIN,1);
  var PFIN="";PRO.forEach(function(it){if(it.e>PFIN)PFIN=it.e});
  place(LB3,k,function(){return true},PFIN);
- [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD],[GOC,GCD],[LB1,LBD],[LB2,LBD],[LB3,LBD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
+ var L3FIN="";LB3.forEach(function(it){if(it.e>L3FIN)L3FIN=it.e});
+ place(LB4,k,function(){return true},L3FIN);
+ [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD],[GOC,GCD],[LB1,LBD],[LB2,LBD],[LB3,LBD],[LB4,LBD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
  WEEKS.length=0;
  [DAY,SQD,MCD,PCD,YCD,GCD,LBD].forEach(function(o){for(x in o)set[mon(x)]=1});
  for(x in WK)set[x]=1;
@@ -639,6 +756,7 @@ function row(it,o){
   pan.style.display=LABOPEN[it.id]?"block":"none";
   pan.appendChild(el("div","dt2","Objectif : "+it.det.o));
   var ol=el("ol");it.det.s.forEach(function(st){ol.appendChild(el("li","",st))});pan.appendChild(ol);
+  if(it.det.r&&it.det.r.length)pan.appendChild(el("div","dr","Ressources : "+it.det.r.join(" · ")));
   pan.appendChild(el("span","dn","Fini quand : "+it.det.d));
   cr.onclick=function(e){e.preventDefault();e.stopPropagation();LABOPEN[it.id]=!LABOPEN[it.id];pan.style.display=LABOPEN[it.id]?"block":"none";cr.textContent=(LABOPEN[it.id]?"▾":"▸")+" détail du jour"};
   pan.onclick=function(e){e.preventDefault();e.stopPropagation()};
@@ -914,7 +1032,7 @@ function sync(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();sync()}});
 window.addEventListener("online",sync);
-window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,LABO:LABO,LB1:LB1,LB2:LB2,LB3:LB3,render:render,proj:proj,weekItems:weekItems,dayItems:dayItems,DAYS:DAYS,go:go};
+window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,LABO:LABO,LB1:LB1,LB2:LB2,LB3:LB3,LB4:LB4,render:render,proj:proj,weekItems:weekItems,dayItems:dayItems,DAYS:DAYS,go:go};
 render();sync();
 (function(){var c=document.querySelector("details.cur");if(c&&c.scrollIntoView)c.scrollIntoView()})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
