@@ -261,16 +261,23 @@ function roomH(t){return(/^Machine\s*:/.test(t)||/buffer overflow/i.test(t))?4:2
   {t:"Black Hat Python",ep:1,p:216,pd:8,from:"2027-03-05",note:"tape le code en lisant · après le cours Python"},
   {t:"Black Hat Go",ep:1,p:368,pd:8,from:"2027-06-03",note:"après ton cours Go"},
   {t:"Red Team Engineering",ep:1,p:352,pd:8,from:"2027-07-19",note:"pendant Offshore"},
-  {t:"Evasion Engineering",ep:1,p:256,pd:8,from:"2027-09-01",note:"pendant RastaLabs et Shinra"}
+  {t:"Evasion Engineering",ep:1,p:256,pd:8,from:"2027-09-01",to:"2027-09-28",note:"pendant RastaLabs et Shinra"}
  ];
  L.forEach(function(b){
-  b.ids=[];var done=0,k=b.from,part=0,a,z,id;
-  while(done<b.p){
-   part++;a=done+1;z=Math.min(b.p,done+b.pd);
+  b.ids=[];var done=0,k=b.from,part=0,a,z,id,chunks=[],i,N;
+  if(b.to){
+   N=Math.round((D(b.to)-D(b.from))/864e5)+1;
+   for(i=1;i<=N;i++){z=Math.round(b.p*i/N);if(z<done+1)z=done+1;chunks.push([done+1,z]);done=z;}
+   chunks[chunks.length-1][1]=b.p;b.pd=Math.round(b.p/N);
+  }else{
+   while(done<b.p){z=Math.min(b.p,done+b.pd);chunks.push([done+1,z]);done=z;}
+  }
+  chunks.forEach(function(ch){
+   part++;a=ch[0];z=ch[1];
    id="rd"+b.from+"."+part;
    aD(k,{id:id,k:"code",o:5,t:"Lecture : "+b.t,s:(b.ep?"Kindle : lis jusqu’à "+Math.round(100*z/b.p)+" % (≈ "+(z-a+1)+" pages)":"p. "+a+" à "+z+" · "+(z-a+1)+(z-a+1>1?" pages":" page"))+(part==1?" · "+b.note:"")});
-   b.ids.push(id);done=z;k=addk(k,1);
-  }
+   b.ids.push(id);k=addk(k,1);
+  });
   b.start=b.from;b.end=addk(k,-1);
  });
  LIV=L;
