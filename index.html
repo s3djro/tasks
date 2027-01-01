@@ -626,9 +626,11 @@ function place(list,k,ok,min,roll){
 /* rooms : empilées dans 4 h par jour ouvré, à partir du jour suivant la dernière validation,
    sans jamais dépasser la date prévue au départ (calendrier dynamique). */
 function placeRooms(k){
- var cur=after(SEQ,k),day,load=0,i,it;
- if(cur<k)cur=k;
- day=cur;while(!work(day))day=addk(day,1);
+ var day,load,i,it,hday=0;
+ /* heures déjà validées aujourd’hui : elles entament le budget du jour, sans le faire sauter au lendemain */
+ for(i=0;i<SEQ.length;i++){it=SEQ[i];if(on(it.id)&&vday(it,k)==k)hday+=it.hh;}
+ day=k;while(!work(day))day=addk(day,1);
+ load=(day==k)?hday:0;
  for(i=0;i<SEQ.length;i++){it=SEQ[i];
   if(on(it.id)){it.ds=[vday(it,k)];}
   else{
