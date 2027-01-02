@@ -149,9 +149,9 @@ var R2=["Breaking Crypto the Simple Way","Length Extension Attacks","Attacking E
 var R3=["Red Team Fundamentals","Red Team Engagements","Red Team Threat Intel","Red Team OPSEC","Intro to C2","Red Team Recon","Weaponization","Password Attacks","Phishing","The Lay of the Land","Enumeration","Windows Privilege Escalation","Windows Local Persistence","Lateral Movement and Pivoting","Data Exfiltration","Windows Internals","Introduction to Windows API","Abusing Windows Internals","Introduction to Antivirus","AV Evasion: Shellcode","Obfuscation Principles","Signature Evasion","Bypassing UAC","Runtime Detection Evasion","Evading Logging and Monitoring","Living Off the Land","Network Security Solutions","Firewalls","Sandbox Evasion"];
 var P=[["THM Junior Penetration Tester",R0],["THM Offensive Pentesting",R1],["THM Web Application Red Teaming",R2],["",null,23],["THM Red Teaming",R3]];
 /* CTF red team : [nom, description, jours prévus, 1 = seulement après la dernière room] */
-/* budget : 4 h par jour pour THM/HTB (lent, prise de notes comprise).
+/* budget : 2 rooms/jour en semaine (~4 h), jusqu’à 5 h les jours de CTF/Pro Labs (week-ends et été). HPD=5.
    3e valeur des CTF = durée estimée en heures ; les jours en découlent (ceil h / 4). */
-var HPD=4;
+var HPD=5;
 var CTF=[
  ["Bases Windows",[
   ["Ice","Windows · facile, guidé",3],
@@ -224,7 +224,7 @@ function roomH(t){return(/^Machine\s*:/.test(t)||/buffer overflow/i.test(t))?4:2
   }
   d.setUTCDate(d.getUTCDate()+1);
  }
- /* dates prévues au départ : on empile les rooms dans 4 h par jour ouvré */
+ /* dates prévues au départ : on empile les rooms dans le budget du jour (HPD) par jour ouvré */
  (function(){var day=START,load=0,i,r;while(!work(day))day=addk(day,1);
   for(i=0;i<SEQ.length;i++){r=SEQ[i];if(load>0&&load+r.hh>HPD){do{day=addk(day,1)}while(!work(day));load=0}r.ps=[day];load+=r.hh;}})();
  /* CTF : le week-end, puis tous les jours après la dernière room */
@@ -256,7 +256,7 @@ function roomH(t){return(/^Machine\s*:/.test(t)||/buffer overflow/i.test(t))?4:2
 })();
 
 
-/* lecture : pages par jour, dates fixes (hors des 4 h de THM / HTB) */
+/* lecture : pages par jour, dates fixes (hors du temps de THM / HTB) */
 (function(){
  var L=[
   {t:"Bourbon · Cybersécurité offensive",p:261,pd:5,from:"2027-01-01",note:"concepts, à relier à THM · pendant le cours Python"},
@@ -285,7 +285,7 @@ function roomH(t){return(/^Machine\s*:/.test(t)||/buffer overflow/i.test(t))?4:2
  LIV=L;
 })();
 
-/* cours Python (artifact séparé) : 63 jours d’1 h, hors des 4 h de labs */
+/* cours Python (artifact séparé) : 63 jours d’1 h, hors du temps de THM/HTB */
 var PYU="https://claude.ai/artifact/23WMMfft3ZmEsYJZCCnarv";
 var PYT=["La grande image","Variables et calculs","Construire des phrases","Lire ce que l’on tape","Premier choix","Plusieurs chemins","Révision de la semaine 1",
  "Répéter avec for","Répéter avec while","Tourner jusqu’à stop","Fouiller dans un texte","Les listes","Découper un texte","Révision de la semaine 2",
@@ -305,7 +305,7 @@ var PYC=[],YCD={};
  PS.push({n:"Cours Python",a:PYC});
 })();
 
-/* cours Go (artifact séparé) : 63 jours d’1 h, du 1er avril au 2 juin, hors des 4 h de labs */
+/* cours Go (artifact séparé) : 63 jours d’1 h, du 1er avril au 2 juin, hors du temps de THM/HTB */
 var GOU="https://claude.ai/artifact/UQtgZqRsNVPs5jgK1Uc1wP",GO0="2027-04-01";
 var GOT=["La grande image","Des boîtes et des types","Construire des phrases","Lire ce que l’on tape","Premier choix","Plusieurs chemins","Révision de la semaine 1",
  "Compter avec for","Tant que…","Tourner jusqu’à stop","Lettre par lettre","Les slices","Découper un texte","Révision de la semaine 2",
@@ -325,7 +325,7 @@ var GOC=[],GCD={};
  PS.push({n:"Cours Go",a:GOC});
 })();
 
-/* labo · 1 h (hors des 4 h de THM/HTB) : créneaux libres entre les cours.
+/* labo · 1 h (hors du temps de THM/HTB) : créneaux libres entre les cours.
    bloc 1 réseau & AD à partir du 5 mars, bloc 2 cloud & santé à partir du 3 juin. */
 var LB1_0="2027-03-05",LB2_0="2027-06-03";
 var LABT1=["Proxmox : installer l’hyperviseur","Proxmox : ponts et réseaux virtuels","OPNsense : poser le pare-feu",
@@ -558,10 +558,10 @@ var DETA4=[
 var LABOPEN={};
 var LB1=[],LB2=[],LB3=[],LB4=[],LBD={},N0=0;
 (function(){
- LABT1.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:200+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 4 h de THM/HTB · clique pour le détail",n:1,ps:[addk(LB1_0,i)],det:DETA1[i]};reg(it);LB1.push(it);N0++;});
- LABT2.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:300+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors des 4 h de THM/HTB · clique pour le détail",n:1,ps:[addk(LB2_0,i)],det:DETA2[i]};reg(it);LB2.push(it);N0++;});
- LABT3.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:400+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"≈ 4–5 h · émulation d’adversaire · après les Pro Labs · clique pour le détail",n:1,ps:[addk("2099-01-01",i)],det:DETA3[i]};reg(it);LB3.push(it);N0++;});
- LABT4.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:500+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"≈ 4–5 h · développement d’implant (Go) · labo fermé · clique pour le détail",n:1,ps:[addk("2099-06-01",i)],det:DETA4[i]};reg(it);LB4.push(it);N0++;});
+ LABT1.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:200+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors du temps de THM/HTB · clique pour le détail",n:1,ps:[addk(LB1_0,i)],det:DETA1[i]};reg(it);LB1.push(it);N0++;});
+ LABT2.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:300+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"1 h · hors du temps de THM/HTB · clique pour le détail",n:1,ps:[addk(LB2_0,i)],det:DETA2[i]};reg(it);LB2.push(it);N0++;});
+ LABT3.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:400+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"≈ 1 h l’unité · ~2 étapes/jour l’été · émulation d’adversaire · clique pour le détail",n:1,ps:[addk("2099-01-01",i)],det:DETA3[i]};reg(it);LB3.push(it);N0++;});
+ LABT4.forEach(function(t,i){var it={id:"lab"+(N0+1),k:"labo",o:4,x:500+i,t:"Labo · jour "+(N0+1)+" : "+t,s:"≈ 1 h l’unité · ~2 étapes/jour l’été · développement d’implant (Go) · labo fermé · clique pour le détail",n:1,ps:[addk("2099-06-01",i)],det:DETA4[i]};reg(it);LB4.push(it);N0++;});
  PS.push({n:"Labo",a:LB1.concat(LB2,LB3,LB4)});
 })();
 var LABO=LB1.concat(LB2,LB3,LB4);
@@ -580,14 +580,14 @@ GR.forEach(function(g){
 var HT=[];
 GR.forEach(function(g){if(g.htb)g.i.forEach(function(it){HT.push(it)})});
 var RULES=[
- "Budget : 4 h par jour pour THM/HTB, prise de notes comprise (le Python, le Go et la lecture sont en plus).",
+ "Budget : environ 4 h par jour en semaine (tes 2 rooms), et jusqu’à 5 h les week-ends et surtout l’été, quand tu as plus de temps (CTF, Pro Labs). Le Python, le Go et la lecture sont en plus.",
  "Tu es libre d’enchaîner plusieurs rooms, CTF ou flags dans tes 4 h : les durées affichées (≈ x h) t’aident à voir si ça tient.",
  "Du lundi au vendredi : les rooms des parcours, dans l’ordre. Les rooms « concept » (≈ 2 h) se font à 2 par jour, les machines pratiques (≈ 4 h) à 1 par jour.",
  "Samedi et dimanche : les CTF red team, dans l’ordre de la liste. Une fois les parcours finis : tous les jours.",
- "Cours Python (1er janvier – 4 mars), puis cours Go (1er avril – 2 juin) : 1 h par jour, hors des 4 h de labs.",
- "Lecture : la ligne du jour, hors des 4 h de labs. Sur Kindle, vise le pourcentage indiqué.",
+ "Cours Python (1er janvier – 4 mars), puis cours Go (1er avril – 2 juin) : 1 h par jour, hors du temps de THM/HTB.",
+ "Lecture : la ligne du jour, hors du temps de THM/HTB. Sur Kindle, vise le pourcentage indiqué.",
  "Après le Capstone : les Pro Labs HTB, Zephyr, Offshore, RastaLabs puis Shinra, sans lire de solution.",
- "Après le dernier Pro Lab : plus de CTF ni de Pro Lab, donc tu passes à 4–5 h par jour sur le labo. D’abord le bloc « émulation d’adversaire » (MITRE ATT&CK → Atomic Red Team / Caldera, puis exercice de crise), puis en prolongement le bloc « développement d’implant en Go » (serveur C2, check-in, évasion via formation maldev et Evasion Engineering). Tout en labo fermé, jamais de vrai chiffrement ni de vraie cible.",
+ "Après le dernier Pro Lab : plus de CTF ni de Pro Lab. Tu fais alors 2 étapes de labo par jour (léger, une seule matière à la fois), l’été quand tu as le temps. D’abord le bloc « émulation d’adversaire » (MITRE ATT&CK → Atomic Red Team / Caldera, puis exercice de crise), puis en prolongement le bloc « développement d’implant en Go » (serveur C2, check-in, évasion via formation maldev et Evasion Engineering). Tout en labo fermé, jamais de vrai chiffrement ni de vraie cible.",
  "Aucune room ni aucun CTF refait deux fois.",
  "Un sommeil régulier.",
  "Plusieurs rooms ou CTF validés le même jour ? La suite du calendrier avance toute seule.",
@@ -623,7 +623,7 @@ function place(list,k,ok,min,roll){
   it.d=it.ds[0];it.e=it.ds[it.ds.length-1];
  });
 }
-/* rooms : empilées dans 4 h par jour ouvré, à partir du jour suivant la dernière validation,
+/* rooms : empilées dans le budget du jour (HPD) par jour ouvré, à partir du jour suivant la dernière validation,
    sans jamais dépasser la date prévue au départ (calendrier dynamique). */
 function placeRooms(k){
  var day,load,i,it,hday=0;
@@ -637,6 +637,19 @@ function placeRooms(k){
    if(load>0&&load+it.hh>HPD){do{day=addk(day,1)}while(!work(day));load=0;}
    it.ds=[day];load+=it.hh;
   }
+  it.d=it.ds[0];it.e=it.ds[it.ds.length-1];
+ }
+}
+/* labo après les Pro Labs : « perday » étapes par jour (l’été tu as le temps), tous les jours.
+   Ne retire aucune étape : change seulement le nombre d’étapes placées par jour. */
+function packDays(list,k,minDay,perday){
+ var day=k,i,it,cnt=0,dt=0;
+ if(minDay&&day<=minDay)day=addk(minDay,1);
+ for(i=0;i<list.length;i++){it=list[i];if(on(it.id)&&vday(it,k)==k)dt++;}
+ cnt=(day==k)?dt:0;
+ for(i=0;i<list.length;i++){it=list[i];
+  if(on(it.id)){it.ds=[vday(it,k)];}
+  else{if(cnt>=perday){day=addk(day,1);cnt=0;}it.ds=[day];cnt++;}
   it.d=it.ds[0];it.e=it.ds[it.ds.length-1];
  }
 }
@@ -658,9 +671,9 @@ function plan(){
  CFIN="";MAC.forEach(function(it){if(it.e>CFIN)CFIN=it.e});
  place(PRO,k,function(){return true},CFIN,1);
  var PFIN="";PRO.forEach(function(it){if(it.e>PFIN)PFIN=it.e});
- place(LB3,k,function(){return true},PFIN);
+ packDays(LB3,k,PFIN,2);
  var L3FIN="";LB3.forEach(function(it){if(it.e>L3FIN)L3FIN=it.e});
- place(LB4,k,function(){return true},L3FIN);
+ packDays(LB4,k,L3FIN,2);
  [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD],[GOC,GCD],[LB1,LBD],[LB2,LBD],[LB3,LBD],[LB4,LBD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
  WEEKS.length=0;
  [DAY,SQD,MCD,PCD,YCD,GCD,LBD].forEach(function(o){for(x in o)set[mon(x)]=1});
