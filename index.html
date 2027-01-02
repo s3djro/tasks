@@ -264,9 +264,10 @@ function roomH(t){return(/^Machine\s*:/.test(t)||/buffer overflow/i.test(t))?4:2
   {t:"Black Hat Python",ep:1,p:216,pd:8,from:"2027-03-05",note:"tape le code en lisant · après le cours Python"},
   {t:"Black Hat Go",ep:1,p:368,pd:8,from:"2027-06-03",note:"après ton cours Go"},
   {t:"Red Team Engineering",ep:1,p:352,pd:8,from:"2027-07-19",note:"pendant Offshore"},
-  {t:"Evasion Engineering",ep:1,p:256,pd:8,from:"2027-09-01",to:"2027-09-28",note:"pendant RastaLabs et Shinra"},
-  {t:"Dissecting the Dark Web (Kaye)",p:200,pd:10,from:"2027-09-29",note:"chapitres 1, 2, 7 à 12 (tradecraft ransomware) · survole les dissections de code C/Rust · Kindle, repère par chapitre"}
+  {t:"Evasion Engineering",ep:1,p:256,pd:8,from:"2027-08-20",note:"après le cursus : lecture à pleine journée"},
+  {t:"Dissecting the Dark Web (Kaye)",p:200,pd:10,from:"2027-08-27",note:"chapitres 1, 2, 7 à 12 (tradecraft ransomware) · survole le code C/Rust · pleine journée"}
  ];
+ var RAMP="2027-08-17",RAMP_PD=40; /* après le 17 août : plus de CTF ni de labo, lecture à pleines journées */
  L.forEach(function(b){
   b.ids=[];var done=0,k=b.from,part=0,a,z,id,chunks=[],i,N;
   if(b.to){
@@ -274,7 +275,8 @@ function roomH(t){return(/^Machine\s*:/.test(t)||/buffer overflow/i.test(t))?4:2
    for(i=1;i<=N;i++){z=Math.round(b.p*i/N);if(z<done+1)z=done+1;chunks.push([done+1,z]);done=z;}
    chunks[chunks.length-1][1]=b.p;b.pd=Math.round(b.p/N);
   }else{
-   while(done<b.p){z=Math.min(b.p,done+b.pd);chunks.push([done+1,z]);done=z;}
+   var kk=b.from;
+   while(done<b.p){var step=(kk>=RAMP?RAMP_PD:b.pd);z=Math.min(b.p,done+step);chunks.push([done+1,z]);done=z;kk=addk(kk,1);}
   }
   chunks.forEach(function(ch){
    part++;a=ch[0];z=ch[1];
