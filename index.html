@@ -333,11 +333,11 @@ var GOC=[],GCD={};
 /* « Lire le C » : bloc court (17-31 août), le temps d’attaquer les dissections du livre Dark Web.
    Orienté LECTURE du C et du décompilé de ransomware, pas écriture. Artifact à venir (comme Python/Go). */
 var CC0="2027-08-17";
-var CCT=["Lire un programme C : structure et types de base","Les types Windows dans le malware (BOOL, DWORD, WCHAR, LPCWSTR)","char contre wchar_t : chaînes et L\"…\" (Unicode)","Lire les pointeurs : * et &","Tableaux, buffers et MAX_PATH (0x104)","Les structures (struct) et l’opérateur ->","Les pointeurs de fonctions : lire les appels d’API","Lire un appel à l’API Windows (GetDefaultPrinterW…)","Les conventions du décompilé (Ghidra/IDA) : (*func)(…), casts","Lire la fonction « print ransom note » ligne par ligne","Lire le locker de REvil (case study) : structure du code","Survol du locker ALPHV (Rust) : repères par rapport au C","Reconnaître le chiffrement et le parcours de fichiers","Reconnaître la persistance et l’arrêt de services","Bilan : tu lis une fonction décompilée de ransomware"];
+var CCT=["Comprendre un décompilateur et lire ta première fonction","Types, tailles et mémoire : lire les octets","Les pointeurs, sans peur","Tableaux, chaînes et structures","Le contrôle de flux : if, boucles, goto","Décoder les noms inventés par Ghidra","Casts, masques et accès mémoire","Lire les appels d’API Windows","Chaînes cachées et désobfuscation","Reconnaître la cryptographie","Le parcours et le tri des fichiers","Les garde-fous et l’évasion","Configuration, note et architecture","Étude de cas : REvil / Sodinokibi","Étude de cas : ALPHV (Rust) et lecture autonome"];
 var CCO=[],CCD={};
 (function(){
  CCT.forEach(function(t,i){
-  var it={id:"cc"+(i+1),k:"cc",o:4,x:600+i,t:"Lire le C · jour "+(i+1)+" : "+t,s:"1 h · lire le C du livre Dark Web · orienté lecture, pas écriture",n:1,ps:[addk(CC0,i)]};
+  var it={id:"cc"+(i+1),k:"cc",o:4,x:600+i,t:"Lire le C · jour "+(i+1)+" : "+t,s:"2 h · ton artifact « Lire le C décompilé » · orienté lecture pour le livre Dark Web",n:1,ps:[addk(CC0,i)]};
   reg(it);CCO.push(it);
  });
  PS.push({n:"Lire le C",a:CCO});
