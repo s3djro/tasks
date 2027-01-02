@@ -49,6 +49,7 @@ label.pz{opacity:.45}
 a.lk{display:inline-block;margin-top:3px;font-size:.82rem;color:var(--ac);text-decoration:none}
 .k-thm{--kc:var(--c-thm)}.k-mach{--kc:var(--c-mach)}.k-code{--kc:var(--c-code)}.k-pi{--kc:var(--c-pi)}.k-go{--kc:var(--c-maths)}
 .k-labo{--kc:var(--c-oscp)}
+.k-cc{--kc:var(--c-asm)}
 .r .ca{display:inline-block;margin-top:5px;color:var(--ac);cursor:pointer;font-size:.82rem;user-select:none}
 .r .det{margin-top:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:rgba(127,127,127,.07);cursor:default}
 .r .det .dt2{display:block;margin-bottom:8px;font-weight:600;font-size:.95rem}
@@ -327,6 +328,19 @@ var GOC=[],GCD={};
   reg(it);GOC.push(it);
  });
  PS.push({n:"Cours Go",a:GOC});
+})();
+
+/* « Lire le C » : bloc court (17-31 août), le temps d’attaquer les dissections du livre Dark Web.
+   Orienté LECTURE du C et du décompilé de ransomware, pas écriture. Artifact à venir (comme Python/Go). */
+var CC0="2027-08-17";
+var CCT=["Lire un programme C : structure et types de base","Les types Windows dans le malware (BOOL, DWORD, WCHAR, LPCWSTR)","char contre wchar_t : chaînes et L\"…\" (Unicode)","Lire les pointeurs : * et &","Tableaux, buffers et MAX_PATH (0x104)","Les structures (struct) et l’opérateur ->","Les pointeurs de fonctions : lire les appels d’API","Lire un appel à l’API Windows (GetDefaultPrinterW…)","Les conventions du décompilé (Ghidra/IDA) : (*func)(…), casts","Lire la fonction « print ransom note » ligne par ligne","Lire le locker de REvil (case study) : structure du code","Survol du locker ALPHV (Rust) : repères par rapport au C","Reconnaître le chiffrement et le parcours de fichiers","Reconnaître la persistance et l’arrêt de services","Bilan : tu lis une fonction décompilée de ransomware"];
+var CCO=[],CCD={};
+(function(){
+ CCT.forEach(function(t,i){
+  var it={id:"cc"+(i+1),k:"cc",o:4,x:600+i,t:"Lire le C · jour "+(i+1)+" : "+t,s:"1 h · lire le C du livre Dark Web · orienté lecture, pas écriture",n:1,ps:[addk(CC0,i)]};
+  reg(it);CCO.push(it);
+ });
+ PS.push({n:"Lire le C",a:CCO});
 })();
 
 
@@ -660,9 +674,10 @@ function packDays(list,k,minDay,perday){
 }
 function plan(){
  var k=todayK(),set={},x;
- [SQD,MCD,PCD,YCD,GCD,LBD].forEach(function(o){for(x in o)delete o[x]});
+ [SQD,MCD,PCD,YCD,GCD,CCD,LBD].forEach(function(o){for(x in o)delete o[x]});
  place(PYC,k,function(){return true});
  place(GOC,k,function(){return true},addk(GO0,-1));
+ place(CCO,k,function(){return true},addk(CC0,-1));
  place(LB1,k,function(){return true},addk(LB1_0,-1));
  place(LB2,k,function(){return true},addk(LB2_0,-1));
  placeRooms(k);
@@ -679,15 +694,15 @@ function plan(){
  packDays(LB3,k,PFIN,2);
  var L3FIN="";LB3.forEach(function(it){if(it.e>L3FIN)L3FIN=it.e});
  packDays(LB4,k,L3FIN,2);
- [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD],[GOC,GCD],[LB1,LBD],[LB2,LBD],[LB3,LBD],[LB4,LBD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
+ [[SEQ,SQD],[MAC,MCD],[PRO,PCD],[PYC,YCD],[GOC,GCD],[CCO,CCD],[LB1,LBD],[LB2,LBD],[LB3,LBD],[LB4,LBD]].forEach(function(p){p[0].forEach(function(it){it.ds.forEach(function(c){(p[1][c]=p[1][c]||[]).push(it)})})});
  WEEKS.length=0;
- [DAY,SQD,MCD,PCD,YCD,GCD,LBD].forEach(function(o){for(x in o)set[mon(x)]=1});
+ [DAY,SQD,MCD,PCD,YCD,GCD,CCD,LBD].forEach(function(o){for(x in o)set[mon(x)]=1});
  for(x in WK)set[x]=1;
  for(x in set)WEEKS.push(x);
  WEEKS.sort();
  /* jours : tous ceux qui ont quelque chose de prévu, et les fins de mois (bilan) */
  DAYS.length=0;set={};
- [DAY,SQD,MCD,PCD,YCD,GCD,LBD].forEach(function(o){for(x in o)if(x>=START)set[x]=1});
+ [DAY,SQD,MCD,PCD,YCD,GCD,CCD,LBD].forEach(function(o){for(x in o)if(x>=START)set[x]=1});
  for(x in WK)if(x>=START)set[x]=1;
  for(x in MO)set[addk(nextM(x)+"-01",-1)]=1;
  for(x in set)DAYS.push(x);
@@ -696,7 +711,7 @@ function plan(){
 function dayItems(k){
  var out=[],a;
  if(k==mon(k))(WK[k]||[]).slice().sort(byO).forEach(function(it){out.push({it:it,meta:"Cette semaine"})});
- a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[],GCD[k]||[],LBD[k]||[]).sort(byO);
+ a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[],GCD[k]||[],CCD[k]||[],LBD[k]||[]).sort(byO);
  a.forEach(function(it){
   var i=it.ds?it.ds.indexOf(k):-1;
   out.push({it:it,meta:it.ds&&it.ds.length>1&&i>=0?"Jour "+(i+1)+" sur "+it.ds.length:null});
@@ -709,7 +724,7 @@ function weekItems(m){
  (WK[m]||[]).slice().sort(byO).forEach(function(it){out.push({it:it,pre:""})});
  for(i=0;i<7;i++){
   k=addk(m,i);
-  a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[],GCD[k]||[],LBD[k]||[]).sort(byO);
+  a=[].concat(DAY[k]||[],SQD[k]||[],MCD[k]||[],PCD[k]||[],YCD[k]||[],GCD[k]||[],CCD[k]||[],LBD[k]||[]).sort(byO);
   a.forEach(function(it){
    if(i>0&&has(it,addk(k,-1)))return;
    var j=i;while(j<6&&has(it,addk(m,j+1)))j++;
@@ -1054,7 +1069,7 @@ function sync(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();sync()}});
 window.addEventListener("online",sync);
-window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,LABO:LABO,LB1:LB1,LB2:LB2,LB3:LB3,LB4:LB4,render:render,proj:proj,weekItems:weekItems,dayItems:dayItems,DAYS:DAYS,go:go};
+window.__plan={ITEMS:ITEMS,SEQ:SEQ,MAC:MAC,DAY:DAY,WK:WK,MO:MO,GR:GR,HT:HT,WEEKS:WEEKS,DUE:DUE,PS:PS,S:S,SQD:SQD,MCD:MCD,PRO:PRO,LIV:LIV,PYC:PYC,GOC:GOC,CCO:CCO,LABO:LABO,LB1:LB1,LB2:LB2,LB3:LB3,LB4:LB4,render:render,proj:proj,weekItems:weekItems,dayItems:dayItems,DAYS:DAYS,go:go};
 render();sync();
 (function(){var c=document.querySelector("details.cur");if(c&&c.scrollIntoView)c.scrollIntoView()})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
